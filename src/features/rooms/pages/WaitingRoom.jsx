@@ -126,8 +126,14 @@ export default function WaitingRoom() {
       navigate(`/game/${roomCode}`);
     };
 
+    const handleRoomClosed = ({ reason } = {}) => {
+      addToast(reason || "This room was closed by an administrator.", { type: "info" });
+      navigate("/", { replace: true });
+    };
+
     socket.on("room:update", handleRoomUpdate);
     socket.on("room:started", handleRoomStarted);
+    socket.on("room:closed", handleRoomClosed);
     socket.on("connect", handleConnect);
 
     loadRoom();
@@ -141,9 +147,10 @@ export default function WaitingRoom() {
       isMounted = false;
       socket.off("room:update", handleRoomUpdate);
       socket.off("room:started", handleRoomStarted);
+      socket.off("room:closed", handleRoomClosed);
       socket.off("connect", handleConnect);
     };
-  }, [navigate, roomCode, setRoom, user?.id]);
+  }, [addToast, navigate, roomCode, setRoom, user?.id]);
 
   const handleStartQuiz = async () => {
     if (startRequestedRef.current) return;

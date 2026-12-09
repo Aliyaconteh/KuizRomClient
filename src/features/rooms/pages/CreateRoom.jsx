@@ -407,7 +407,7 @@ export default function CreateRoom() {
       `}</style>
 
       <div
-        className={`min-h-screen bg-[#060a0f] flex items-center justify-center p-6 relative overflow-hidden transition-opacity duration-700 ${mounted ? "opacity-100" : "opacity-0"}`}
+        className={`min-h-screen bg-[#060a0f] flex items-center justify-center p-4 sm:p-5 relative overflow-hidden transition-opacity duration-700 ${mounted ? "opacity-100" : "opacity-0"}`}
         
       >
         <BackgroundGrid />
@@ -417,13 +417,13 @@ export default function CreateRoom() {
 
         {/* card */}
         <div
-          className={`relative w-full max-w-[440px] bg-[#0d131c]/90 border border-indigo-500/[0.14] rounded-3xl px-8 py-10 shadow-2xl transition-all duration-500 ${mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
+          className={`relative w-full max-w-[440px] bg-[#0d131c]/90 border border-indigo-500/[0.14] rounded-3xl px-6 py-6 sm:px-7 sm:py-7 shadow-2xl transition-all duration-500 ${mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
         >
           {/* top shimmer line */}
           <div className="absolute top-0 left-1/4 right-1/4 h-px bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent rounded-full" />
 
           {/* badge row */}
-          <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center justify-between mb-3">
             <div className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold tracking-[0.12em] uppercase text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 rounded-full px-3 py-1">
               <PlusCircle size={11} />
               New Room
@@ -437,12 +437,12 @@ export default function CreateRoom() {
 
           {/* heading */}
           <h1
-            className="text-[2rem] font-extrabold text-slate-100 leading-tight mb-1.5"
+            className="text-[1.75rem] font-extrabold text-slate-100 leading-tight mb-1"
             
           >
             Create a Room
           </h1>
-          <p className="text-sm text-slate-500 mb-8">Set up a quiz room and invite your players</p>
+          <p className="text-sm text-slate-500 mb-5">Set up a quiz room and invite your players</p>
 
           {/* error banner */}
           {error && (
@@ -452,7 +452,7 @@ export default function CreateRoom() {
             </div>
           )}
 
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-3.5">
             {/* room name */}
             <div>
               <div className="text-[0.68rem] font-semibold tracking-[0.08em] uppercase text-slate-500 mb-2">

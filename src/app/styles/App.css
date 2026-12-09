@@ -1999,3 +1999,70 @@ nav.fixed .hover\:border-teal-400:hover {
     background: transparent !important;
   }
 }
+/* Keep the desktop navigation out of mobile document flow. */
+.desktop-sidebar { display: none; }
+
+/* Desktop app shell: persistent left navigation with a profile-only top bar. */
+@media (min-width: 1024px) {
+  .app-shell:has(.desktop-sidebar) { padding-left: 248px; }
+  .desktop-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 45;
+    display: flex;
+    width: 248px;
+    flex-direction: column;
+    padding: 22px 14px 16px;
+    color: var(--app-text);
+    background: #173a60;
+    border-right: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .auth-topbar { display: none; }
+  .desktop-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 22px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .desktop-sidebar-brand b { color: #f7a62b; }
+  .desktop-sidebar-brand img { width: 34px; height: 34px; object-fit: contain; }
+  .desktop-sidebar-caption { margin: 2px 10px 12px; color: #a9bfd5; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+  .desktop-sidebar-links { display: grid; gap: 5px; }
+  .desktop-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 42px;
+    padding: 0 12px;
+    border-radius: 9px;
+    color: #d7e4f0;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+  }
+  .desktop-sidebar-link:hover { color: #fff; background: rgba(255,255,255,.1); }
+  .desktop-sidebar-link.active { color: #18324b; background: #fff; }
+  .desktop-sidebar-account { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(220, 235, 248, .16); }
+  .desktop-sidebar-account-label { padding: 4px 12px; color: #a9bfd5; font-size: 10px; font-weight: 700; letter-spacing: .1em; }
+  .desktop-sidebar-account-name { overflow: hidden; padding: 0 12px 10px; color: #fff; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+  .desktop-sidebar-link.desktop-sidebar-logout { width: 100%; border: 0; background: transparent; cursor: pointer; color: #ffc1c1; font-family: inherit; text-align: left; }
+  .desktop-sidebar-link.desktop-sidebar-logout:hover { color: #fff; background: rgba(239, 83, 80, .2); }
+  .desktop-topbar { height: 64px; }
+  .desktop-topbar > nav { max-width: none; height: 100%; padding-left: 26px; padding-right: 30px; }
+  .desktop-topbar > nav > div { height: 100%; }
+  .desktop-topbar > nav > div > a { display: none; }
+  .desktop-topbar > nav > div { justify-content: flex-end; }
+  .desktop-topbar-actions { margin-left: auto; }
+  .desktop-topbar-actions .desktop-theme-toggle { display: inline-flex; }
+  .desktop-profile-control { position: relative; }
+  .desktop-profile-button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 7px; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+  .desktop-profile-button:hover { background: var(--bg-card); }
+  .desktop-profile-avatar { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: var(--brand-secondary); color: #fff; font-size: 14px; font-weight: 800; }
+  .desktop-topbar .flex-1 { justify-content: flex-start; }
+}
+

@@ -28,7 +28,7 @@ export default function UserMenu() {
 
   if (!user) return null;
   const isHost = user.role === "host" || user.role === "super_admin";
-  const canViewAnalysis = isHost || user.role === "researcher";
+  const canViewAnalysis = user.role === "researcher" || user.role === "super_admin";
 
   return (
     <div className="relative" ref={ref}>

@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Home, DoorOpen, Plus, Trophy, Sun, Moon, BookOpen, LogIn, Activity, Users } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Home, DoorOpen, Plus, Trophy, Sun, Moon, BookOpen, LogIn, Activity, Users, LayoutDashboard, ClipboardList, Sparkles, LogOut, Radio, History, Menu, X } from "lucide-react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../app/contexts/AuthContext";
-import UserMenu from "./UserMenu";
 
 const hostDesktopLinks = [
   { to: "/",            label: "Home",         icon: Home },
@@ -10,6 +9,7 @@ const hostDesktopLinks = [
   { to: "/quizzes",     label: "Quizzes",      icon: BookOpen },
   { to: "/quizzes/create", label: "Create Quiz", icon: Plus },
   { to: "/leaderboard", label: "Scores",       icon: Trophy },
+  { to: "/my-rooms", label: "My Rooms", icon: History },
 ];
 
 const hostMobileLinks = [
@@ -39,7 +39,7 @@ const adminLinks = [
   { to: "/admin/synchronization", label: "Sync logs", icon: Activity },
 ];
 
-function MobileNavButton({ to, label, Icon, isActive }) {
+function MobileNavButton({ to, label, Icon, isActive, large = false }) {
   const [showLabel, setShowLabel] = useState(false);
 
   return (
@@ -53,15 +53,16 @@ function MobileNavButton({ to, label, Icon, isActive }) {
       onPointerCancel={() => setShowLabel(false)}
       onTouchStart={() => setShowLabel(true)}
       onTouchEnd={() => setShowLabel(false)}
+      style={large ? { width: 54, height: 54 } : undefined}
       className={({ isActive: active }) =>
-        `group relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] shadow-sm transition-all duration-200 ${
+        `group relative inline-flex shrink-0 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] shadow-sm transition-all duration-200 ${large ? "h-12 w-12" : "h-11 w-11"} ${
           active || isActive
             ? "border-[var(--brand-primary)] bg-[color:rgba(247,166,43,0.12)] text-[var(--brand-primary)] shadow-[0_0_0_1px_rgba(247,166,43,0.2)]"
             : "hover:border-[var(--brand-primary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]"
         }`
       }
     >
-      <Icon size={18} className="shrink-0" aria-hidden="true" />
+      <Icon size={large ? 27 : 18} className="shrink-0" aria-hidden="true" />
       <span className="sr-only">{label}</span>
       <span
         className={`pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--bg-card)] px-2 py-1 text-[10px] font-medium text-[var(--text-primary)] shadow-lg transition-all duration-150 ${
@@ -75,8 +76,9 @@ function MobileNavButton({ to, label, Icon, isActive }) {
 }
 
 export default function Navbar() {
-  const { isAuthenticated, theme, setTheme, user } = useAuth();
+  const { isAuthenticated, theme, setTheme, user, logout } = useAuth();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const isAuthPage = pathname === "/signin" || pathname === "/signup" || pathname === "/verify-email";
   const isHost = isAuthenticated && user?.role === "host";
   const isResearcher = isAuthenticated && user?.role === "researcher";
@@ -84,9 +86,26 @@ export default function Navbar() {
   const links = isAdmin ? adminLinks : isHost ? hostDesktopLinks : isResearcher ? researcherLinks : guestMainLinks;
   const mobileLinks = isAdmin ? adminLinks : isHost ? hostMobileLinks : isResearcher ? researcherLinks : guestMainLinks;
   const authLink = isAuthenticated ? null : guestAuthLink;
+  const handleLogout = async () => {
+    logout();
+    setMobileMenuOpen(false);
+    navigate("/", { replace: true });
+  };
+  const desktopLinks = isAdmin
+    ? [{ to: "/admin", label: "Dashboard", icon: LayoutDashboard }, { to: "/admin/rooms", label: "Rooms", icon: Radio }, { to: "/admin/users", label: "User Accounts", icon: Users }, { to: "/admin/quizzes", label: "Quizzes", icon: BookOpen }, { to: "/admin/synchronization", label: "Sync Logs", icon: Activity }, { to: "/sync-analysis", label: "Analysis", icon: ClipboardList }, { to: "/create-room", label: "Create Room", icon: Plus }, { to: "/join-room", label: "Join Room", icon: DoorOpen }, { to: "/ai-practice", label: "AI Tutor", icon: Sparkles }]
+      : isResearcher
+        ? [...researcherLinks, { to: "/join-room", label: "Join Room", icon: DoorOpen }]
+        : [
+            { to: "/", label: "Home", icon: Home },
+            ...(isAuthenticated && (isHost || isAdmin) ? [{ to: "/create-room", label: "Create Room", icon: Plus }] : []),
+            { to: "/join-room", label: "Join Room", icon: DoorOpen },
+            ...(isAuthenticated && (isHost || isAdmin) ? [{ to: "/ai-practice", label: "AI Tutor", icon: Sparkles }] : []),
+            ...((isHost) ? [{ to: "/my-rooms", label: "My Rooms", icon: History }, { to: "/quizzes", label: "Quizzes", icon: BookOpen }, { to: "/quizzes/create", label: "Create Quiz", icon: Plus }, { to: "/leaderboard", label: "Scores", icon: Trophy }] : guestMainLinks.filter((link) => link.to !== "/" && link.to !== "/join-room")),
+          ];
 
   // --- Hide/show the mobile bottom nav based on scroll direction ---
   const [showMobileNav, setShowMobileNav] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
   const idleTimer = useRef(null);
 
@@ -120,7 +139,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-nav)] backdrop-blur-xl">
+      <header className={`desktop-topbar sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-nav)] backdrop-blur-xl ${isAuthPage ? "auth-topbar" : ""}`}>
         <nav className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
           <div className="flex items-center h-15 justify-between gap-2 py-2 lg:py-0">
 
@@ -138,30 +157,15 @@ export default function Navbar() {
               </span>
             </NavLink>
 
-            <div className="flex-1 hidden lg:flex items-center gap-2 justify-center">
-              {links.map(({ to, label, icon: Icon }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  className={({ isActive }) =>
-                    `inline-flex items-center gap-1.5 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-2 text-sm font-semibold transition-all duration-200 ${
-                      isActive
-                        ? "text-[var(--brand-primary)] border-[var(--brand-primary)] bg-[color:rgba(247,166,43,0.08)]"
-                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--brand-primary)]"
-                    }`
-                  }
-                >
-                  <Icon size={16} className="shrink-0" aria-hidden="true" />
-                  <span>{label}</span>
-                </NavLink>
-              ))}
-            </div>
+            {isAuthenticated && !isAuthPage && <button type="button" onClick={() => setMobileMenuOpen(true)} aria-label="Open navigation menu" className="ml-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] lg:hidden"><Menu size={20} /></button>}
 
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <div className="flex-1 items-center justify-center lg:flex" />
+
+            <div className="desktop-topbar-actions flex items-center gap-3 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] px-2.5 py-2 text-sm font-semibold text-[var(--text-secondary)] transition-all duration-200 hover:border-[var(--brand-primary)] hover:text-[var(--text-primary)]"
+                className="desktop-theme-toggle inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] p-0 text-sm font-semibold text-[var(--text-secondary)] transition-all duration-200 hover:border-[var(--brand-primary)] hover:text-[var(--text-primary)] sm:h-auto sm:w-auto sm:gap-1.5 sm:px-2.5 sm:py-2"
                 aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               >
                 {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
@@ -182,12 +186,46 @@ export default function Navbar() {
                   <span className="sr-only">Sign In</span>
                 </NavLink>
               ) : (
-                <UserMenu />
+                <NavLink to="/profile" aria-label="Open profile" title="Profile" className="desktop-profile-button inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
+                  <span className="desktop-profile-avatar">{user?.username?.charAt(0).toUpperCase() || "U"}</span>
+                </NavLink>
               )}
             </div>
           </div>
         </nav>
       </header>
+
+      {!isAuthPage && isAuthenticated && <aside className="desktop-sidebar">
+        <NavLink to="/" className="desktop-sidebar-brand" aria-label="KuizRoom home">
+          <img src="/logo.png" alt="" />
+          <span><b>Kuiz</b>Room</span>
+        </NavLink>
+        {isAuthenticated && <p className="desktop-sidebar-caption">{isAdmin ? "ADMINISTRATION" : isResearcher ? "RESEARCH" : isHost ? "HOST MENU" : "MENU"}</p>}
+        <nav aria-label="Main navigation" className="desktop-sidebar-links">
+          {desktopLinks.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `desktop-sidebar-link ${isActive ? "active" : ""}`}>
+            <Icon size={17} aria-hidden="true" /><span>{label}</span>
+          </NavLink>)}
+        </nav>
+        {isAuthenticated && <div className="desktop-sidebar-account">
+          <div className="desktop-sidebar-account-label">SIGNED IN AS</div>
+          <div className="desktop-sidebar-account-name">{user?.username || "KuizRoom user"}</div>
+          <button type="button" onClick={handleLogout} className="desktop-sidebar-link desktop-sidebar-logout"><LogOut size={17} /><span>Logout</span></button>
+        </div>}
+      </aside>}
+
+      {mobileMenuOpen && isAuthenticated && !isAuthPage && <div className="fixed inset-0 z-[80] lg:hidden">
+        <button type="button" aria-label="Close navigation menu" onClick={() => setMobileMenuOpen(false)} className="absolute inset-0 h-full w-full bg-slate-950/70 backdrop-blur-sm" />
+        <aside aria-label="Mobile navigation" className="relative flex h-full w-[min(84vw,320px)] flex-col overflow-y-auto border-r border-[var(--border-color)] bg-[var(--bg-card)] p-4 shadow-2xl">
+          <header className="mb-5 flex items-center justify-between border-b border-[var(--border-color)] pb-4">
+            <div className="flex min-w-0 items-center gap-2"><img src="/logo.png" alt="" className="h-8 w-8 object-contain" /><div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{isAdmin ? "Administration" : isHost ? "Host menu" : isResearcher ? "Research" : "Menu"}</p><p className="truncate text-sm font-bold">{user?.username}</p></div></div>
+            <button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Close navigation menu" className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--bg-secondary)]"><X size={19} /></button>
+          </header>
+          <nav className="grid gap-1" aria-label="Mobile app navigation">
+            {desktopLinks.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end={to === "/"} onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold ${isActive ? "bg-[var(--brand-secondary)] text-white" : "text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"}`}><Icon size={18} /><span>{label}</span></NavLink>)}
+          </nav>
+          <button type="button" onClick={handleLogout} className="mt-auto flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-red-500 hover:bg-red-500/10"><LogOut size={18} /><span>Logout</span></button>
+        </aside>
+      </div>}
 
       {!isAuthPage && <nav
         className={`lg:hidden fixed inset-x-0 bottom-0 z-50 border-t border-[var(--border-color)] bg-[var(--bg-nav)] backdrop-blur-xl transition-transform duration-300 ease-out ${
@@ -195,13 +233,13 @@ export default function Navbar() {
         }`}
       >
         <div
-          className={`mx-auto flex max-w-7xl items-center gap-4 px-4 py-2.5 sm:gap-5 sm:px-5 ${
+          className={`mx-auto flex max-w-7xl items-center ${isAuthenticated ? "gap-4" : "gap-5"} px-4 py-2.5 sm:gap-5 sm:px-5 ${
             isAuthenticated ? "justify-between" : "justify-center"
           }`}
         >
           {/* First half of links */}
           {mobileLinks.slice(0, Math.ceil(mobileLinks.length / 2)).map(({ to, label, icon: Icon }) => (
-            <MobileNavButton key={to} to={to} label={label} Icon={Icon} isActive={false} />
+            <MobileNavButton key={to} to={to} label={label} Icon={Icon} isActive={false} large={!isAuthenticated} />
           ))}
 
           {/* Big centered "Host a Quiz" FAB */}
@@ -222,7 +260,7 @@ export default function Navbar() {
 
           {/* Second half of links */}
           {mobileLinks.slice(Math.ceil(mobileLinks.length / 2)).map(({ to, label, icon: Icon }) => (
-            <MobileNavButton key={to} to={to} label={label} Icon={Icon} isActive={false} />
+            <MobileNavButton key={to} to={to} label={label} Icon={Icon} isActive={false} large={!isAuthenticated} />
           ))}
         </div>
       </nav>}

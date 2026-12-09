@@ -22,7 +22,7 @@ export default function MainLayout({ children }) {
   }, []);
 
   return (
-    <div className={`${isFullHeightAuthPage ? "" : "min-h-screen"} bg-[var(--app-surface)] text-[var(--app-text)] transition-colors duration-300 ${isAuthPage ? "" : "pb-24 lg:pb-0"}`}>
+    <div className={`app-shell ${isFullHeightAuthPage ? "" : "min-h-screen"} bg-[var(--app-surface)] text-[var(--app-text)] transition-colors duration-300 ${isAuthPage ? "" : "pb-24 lg:pb-0"}`}>
       {/* Offline banner */}
       {isOffline && (
         <div className="bg-red-600 text-white text-center px-4 py-2 text-sm font-semibold flex items-center justify-center gap-2 z-50 relative">
@@ -32,7 +32,7 @@ export default function MainLayout({ children }) {
       )}
       {!isAuthPage && <Navbar />}
       <BackButton className={`fixed left-4 z-40 ${isAuthPage ? "bottom-6" : "bottom-24 lg:bottom-6"}`} />
-      {children}
+      <div className="app-content">{children}</div>
     </div>
   );
 }

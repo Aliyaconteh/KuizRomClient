@@ -12,7 +12,8 @@ import {
   UserRoundMinus,
   Users,
   X,
-  BookOpen
+  BookOpen,
+  MoreVertical
 } from "lucide-react";
 import { useAuth } from "../../../app/contexts/AuthContext";
 
@@ -271,52 +272,33 @@ export default function AdminUsersPage() {
           ) : filteredUsers.length === 0 ? (
             <p className={`p-8 text-center text-sm ${mutedClass}`}>{users.length === 0 ? "No user accounts found." : "No users match that Gmail address."}</p>
           ) : (
-            <ul className="divide-y divide-[var(--border-color)]">
-              {filteredUsers.map((account) => {
-                const isProtected = account.role === "super_admin" || account.id === signedInUser?.id;
-                return (
-                  <li key={account.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                    <div className="min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="min-w-0 truncate font-semibold">{account.username || "Unnamed user"}</p>
-                        <span className="shrink-0 rounded-full border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-3 py-1 text-xs font-bold text-[var(--app-bg)]">
-                          {roleLabel(account.role)}
-                        </span>
-                      </div>
-                      <p className={`mt-1 flex items-center gap-1.5 truncate text-sm ${mutedClass}`}><Mail size={14} aria-hidden="true" />{account.email || "No email address"}</p>
-                      <p className={`mt-1 text-xs ${mutedClass}`}>Joined {formatDate(account.created_at)}</p>
-                      <button type="button" onClick={() => openAccountDetails(account)} className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-secondary)] underline-offset-2 transition hover:text-[var(--brand-primary)] hover:underline">
-                        <CircleUserRound size={14} aria-hidden="true" /> View account details
-                      </button>
-                    </div>
-                    {(!isProtected || account.is_suspended) && (
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-                      {account.is_suspended && (
-                        <span className="w-fit rounded-full border border-red-400/30 bg-red-400/10 px-3 py-1 text-xs font-semibold text-red-500">
-                          Suspended
-                        </span>
-                      )}
-                      {!isProtected && (
-                        <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex">
-                          {account.role === "researcher" && (
-                            <button type="button" onClick={() => removeResearcher(account)} disabled={busyUserId === account.id} className="col-span-2 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-amber-500/30 px-3 py-2 text-xs font-semibold text-amber-600 transition hover:bg-amber-500/10 disabled:opacity-60 sm:col-span-1 sm:w-auto">
-                              {busyUserId === account.id ? <Loader2 size={14} className="animate-spin" /> : <UserRoundMinus size={14} />} Remove research role
-                            </button>
-                          )}
-                          <button type="button" onClick={() => toggleSuspension(account)} disabled={busyUserId === account.id} className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border-color)] px-3 py-2 text-xs font-semibold transition hover:bg-[var(--bg-secondary)] disabled:opacity-60 sm:w-auto">
-                            {busyUserId === account.id ? <Loader2 size={14} className="animate-spin" /> : account.is_suspended ? <UserCheck size={14} /> : <UserRoundMinus size={14} />} {account.is_suspended ? "Reactivate" : "Suspend"}
-                          </button>
-                          <button type="button" onClick={() => deleteUser(account)} disabled={busyUserId === account.id} aria-label={`Delete account for ${account.email}`} className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-red-500/30 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-500/10 disabled:opacity-60 sm:w-auto">
-                            {busyUserId === account.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} Delete
-                          </button>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[900px] text-left text-sm">
+                <thead className="bg-[var(--bg-secondary)] text-xs uppercase tracking-wide text-[var(--text-muted)]"><tr>
+                  <th scope="col" className="px-5 py-3">Name</th><th scope="col" className="px-5 py-3">Email</th><th scope="col" className="px-5 py-3">Role</th><th scope="col" className="px-5 py-3">Status</th><th scope="col" className="px-5 py-3">Joined</th><th scope="col" className="px-5 py-3">Actions</th>
+                </tr></thead>
+                <tbody className="divide-y divide-[var(--border-color)]">
+                  {filteredUsers.map((account) => {
+                    const isProtected = account.role === "super_admin" || account.id === signedInUser?.id;
+                    return <tr key={account.id} className="align-middle">
+                      <td className="px-5 py-4"><p className="font-semibold">{account.username || "Unnamed user"}</p><button type="button" onClick={() => openAccountDetails(account)} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand-secondary)] hover:text-[var(--brand-primary)]"><CircleUserRound size={13} /> View details</button></td>
+                      <td className="px-5 py-4"><span className="inline-flex items-center gap-2 text-[var(--text-muted)]"><Mail size={14} />{account.email || "No email address"}</span></td>
+                      <td className="px-5 py-4"><span className="rounded-full border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-3 py-1 text-xs font-bold text-[var(--app-bg)]">{roleLabel(account.role)}</span></td>
+                      <td className="px-5 py-4"><span className={`text-xs font-semibold ${account.is_suspended ? "text-red-500" : "text-emerald-600"}`}>{account.is_suspended ? "Suspended" : "Active"}</span></td>
+                      <td className={`whitespace-nowrap px-5 py-4 text-xs ${mutedClass}`}>{formatDate(account.created_at)}</td>
+                      <td className="px-5 py-4">{!isProtected && <details className="admin-user-actions relative">
+                        <summary aria-label={`Actions for ${account.email}`} className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"><MoreVertical size={18} /></summary>
+                        <div className="absolute right-0 top-11 z-20 min-w-40 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-1.5 shadow-xl">
+                          {account.role === "researcher" && <button type="button" onClick={() => removeResearcher(account)} disabled={busyUserId === account.id} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-amber-600 hover:bg-[var(--bg-secondary)] disabled:opacity-60">{busyUserId === account.id ? <Loader2 size={14} className="animate-spin" /> : <UserRoundMinus size={14} />}Remove research role</button>}
+                          <button type="button" onClick={() => toggleSuspension(account)} disabled={busyUserId === account.id} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] disabled:opacity-60">{busyUserId === account.id ? <Loader2 size={14} className="animate-spin" /> : account.is_suspended ? <UserCheck size={14} /> : <UserRoundMinus size={14} />}{account.is_suspended ? "Reactivate" : "Suspend"}</button>
+                          <button type="button" onClick={() => deleteUser(account)} disabled={busyUserId === account.id} aria-label={`Delete account for ${account.email}`} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-red-600 hover:bg-red-500/10 disabled:opacity-60">{busyUserId === account.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}Delete</button>
                         </div>
-                      )}
-                    </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+                      </details>}</td>
+                    </tr>;
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
       </div>

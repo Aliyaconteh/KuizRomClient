@@ -301,7 +301,7 @@ export default function JoinRoom() {
       )}
 
       <div
-        className={`min-h-screen bg-[#060a0f] flex items-center justify-center p-4 sm:p-6 relative overflow-hidden transition-opacity duration-700 lg:h-screen ${mounted ? "opacity-100" : "opacity-0"}`}
+        className={`min-h-screen bg-[#060a0f] flex items-center justify-center p-4 sm:p-5 relative overflow-hidden transition-opacity duration-700 lg:h-screen ${mounted ? "opacity-100" : "opacity-0"}`}
       >
         {/* Dot-grid background */}
         <svg aria-hidden="true" className="absolute inset-0 w-full h-full opacity-[0.035] pointer-events-none">
@@ -318,26 +318,26 @@ export default function JoinRoom() {
         <div className="absolute w-64 h-64 sm:w-[400px] sm:h-[400px] rounded-full bg-blue-500/10 blur-[90px] -bottom-24 -left-20 pointer-events-none" />
 
         {/* Card */}
-        <div className={`relative w-full max-w-sm sm:max-w-[440px] bg-[#0d131c]/90 border border-emerald-500/[0.14] rounded-3xl px-6 py-8 sm:px-8 sm:py-10 shadow-2xl transition-all duration-500 lg:max-h-[calc(100vh-3rem)] lg:overflow-hidden ${mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
+        <div className={`relative w-full max-w-sm sm:max-w-[440px] bg-[#0d131c]/90 border border-emerald-500/[0.14] rounded-3xl px-5 py-6 sm:px-7 sm:py-7 shadow-2xl transition-all duration-500 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto ${mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
           {/* Top shimmer line */}
           <div className="absolute top-0 left-1/2 right-1/2 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent rounded-full" />
 
           {/* Badge */}
-          <div className="inline-flex items-center gap-1 text-[0.68rem] font-semibold tracking-[0.12em] uppercase text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-3 py-1 mb-5">
+          <div className="inline-flex items-center gap-1 text-[0.68rem] font-semibold tracking-[0.12em] uppercase text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-3 py-1 mb-3">
             <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
             Live Session
           </div>
 
           {/* Heading */}
-          <h1 className="text-[1.75rem] sm:text-[2rem] font-extrabold text-slate-100 leading-tight mb-1.5">
+          <h1 className="text-[1.6rem] sm:text-[1.8rem] font-extrabold text-slate-100 leading-tight mb-1">
             Join a Room
           </h1>
-          <p className="text-sm text-slate-500 mb-7 sm:mb-8">
+          <p className="text-sm text-slate-500 mb-5">
             Enter the 6-character code or scan the host's QR code
           </p>
 
           {/* Fields */}
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-3.5">
 
             {/* Room code + scan button */}
             <div>

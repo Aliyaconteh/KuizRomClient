@@ -271,7 +271,7 @@ export default function QuizList() {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => navigate("/quizzes/create")}
-          className="fixed bottom-6 sm:bottom-8 right-4 sm:right-8 z-40 w-14 h-14 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/30 flex items-center justify-center active:shadow-md transition-shadow"
+          className="fixed bottom-24 sm:bottom-8 right-4 sm:right-8 z-40 w-14 h-14 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/30 flex items-center justify-center active:shadow-md transition-shadow"
           aria-label="Create new quiz"
         >
           <Plus size={24} />

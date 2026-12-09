@@ -24,9 +24,11 @@ import PrivacyPolicy from "../../features/legal/pages/PrivacyPolicy";
 import TermsAndServices from "../../features/legal/pages/TermsAndServices";
 import NotFound from "../pages/NotFound";
 import AdminDashboard from "../../features/admin/pages/AdminDashboard";
+import AdminRoomsPage from "../../features/admin/pages/AdminRoomsPage";
 import AdminUsersPage from "../../features/admin/pages/AdminUsersPage";
 import AdminQuizzesPage from "../../features/admin/pages/AdminQuizzesPage";
 import AdminSynchronizationPage from "../../features/admin/pages/AdminSynchronizationPage";
+import MyRoomsPage from "../../features/rooms/pages/MyRoomsPage";
 import { useAuth } from "../contexts/AuthContext";
 
 function ScrollToTop() {
@@ -89,9 +91,11 @@ export default function AppRoutes() {
 
         <Route
           path="/sync-analysis"
-          element={<RequireAuth allowedRoles={["host", "researcher", "super_admin"]}><SyncAnalysis /></RequireAuth>}
+          element={<RequireAuth allowedRoles={["researcher", "super_admin"]}><SyncAnalysis /></RequireAuth>}
         />
+        <Route path="/my-rooms" element={<RequireAuth allowedRoles={["host"]}><MyRoomsPage /></RequireAuth>} />
         <Route path="/admin" element={<RequireAuth allowedRoles={["super_admin"]}><AdminDashboard /></RequireAuth>} />
+        <Route path="/admin/rooms" element={<RequireAuth allowedRoles={["super_admin"]}><AdminRoomsPage /></RequireAuth>} />
         <Route path="/admin/users" element={<RequireAuth allowedRoles={["super_admin"]}><AdminUsersPage /></RequireAuth>} />
         <Route path="/admin/quizzes" element={<RequireAuth allowedRoles={["super_admin"]}><AdminQuizzesPage /></RequireAuth>} />
         <Route path="/admin/synchronization" element={<RequireAuth allowedRoles={["super_admin"]}><AdminSynchronizationPage /></RequireAuth>} />

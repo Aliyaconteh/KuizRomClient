@@ -201,10 +201,10 @@ export default function SyncAnalysis() {
           <div className="bg-[#0d131c]/90 border border-slate-800 rounded-2xl p-5">
             <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold uppercase mb-2">
               <CheckCircle size={14} className="text-emerald-400" />
-              Consistency Rate
+              Optimistic Consistency
             </div>
-            <p className="text-3xl font-black text-emerald-400">{activeData?.totalEvents ? `${activeData.consistencyRatePct}%` : "No data"}</p>
-            <p className="text-xs text-slate-500 mt-1">Score convergence between client & server</p>
+            <p className="text-3xl font-black text-emerald-400">{activeData?.consistencyRatePct == null ? "No data" : `${activeData.consistencyRatePct}%`}</p>
+            <p className="text-xs text-slate-500 mt-1">Optimistic predictions matching server-confirmed scores</p>
           </div>
 
           <div className="bg-[#0d131c]/90 border border-slate-800 rounded-2xl p-5">
@@ -217,105 +217,34 @@ export default function SyncAnalysis() {
           </div>
         </div>
 
-        {/* Strategy Comparison Cards */}
-        <div className="grid lg:grid-cols-2 gap-6 mb-10">
-          {/* Server-Authoritative */}
-          <div className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-4 sm:p-6 md:p-8 transition-all duration-300 hover:border-slate-700">
-            <div className="flex items-center justify-between mb-5">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 shrink-0 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
-                  <Server size={22} className="text-indigo-400" />
-                </div>
-                <div className="min-w-0">
-                  <h2 className="text-lg sm:text-xl font-extrabold">Server-Authoritative</h2>
-                  <span className="text-[0.65rem] sm:text-xs text-indigo-400 font-semibold uppercase tracking-wider">Strict Consistency</span>
-                </div>
-              </div>
+        {/* Strategy comparison cards */}
+        <div className="mb-8 grid items-start gap-5 lg:grid-cols-2">
+          <section className="rounded-2xl border border-slate-800 bg-[#0d131c]/80 p-4 sm:p-5">
+            <header className="mb-4 flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-indigo-400/20 bg-indigo-400/10"><Server size={23} className="text-amber-400" /></div>
+              <div><h2 className="text-lg font-extrabold sm:text-xl">Server-Authoritative</h2><p className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-400">Strict Consistency</p></div>
+            </header>
+            <p className="mb-4 text-sm leading-6 text-slate-300">The server acts as the single source of truth. Every answer submission is validated server-side and points are calculated centrally before updating the client UI.</p>
+            <div className="mb-4 grid grid-cols-3 gap-2">
+              <div className="rounded-xl border border-slate-700/70 bg-slate-900/30 p-2.5 text-center"><p className="text-base font-black text-amber-400 sm:text-xl">{serverMetrics.count ? `${serverMetrics.averageLatencyMs} ms` : "—"}</p><p className="mt-1 text-[9px] font-bold uppercase leading-tight text-slate-300 sm:text-[10px]">Avg perceived latency</p></div>
+              <div className="rounded-xl border border-slate-700/70 bg-slate-900/30 p-2.5 text-center"><p className="text-base font-black text-amber-400 sm:text-xl">{serverMetrics.count ? serverMetrics.reconciliations : "—"}</p><p className="mt-1 text-[9px] font-bold uppercase leading-tight text-slate-300 sm:text-[10px]">Reconciliations</p></div>
+              <div className="rounded-xl border border-slate-700/70 bg-slate-900/30 p-2.5 text-center"><p className="text-base font-black text-amber-400 sm:text-xl">N/A</p><p className="mt-1 text-[9px] font-bold uppercase leading-tight text-slate-300 sm:text-[10px]">Consistency</p></div>
             </div>
-
-            <p className="text-slate-400 text-sm leading-relaxed mb-6">
-              The server acts as the single source of truth. Every answer submission is validated server-side and points are calculated centrally before updating the client UI.
-            </p>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 mb-6">
-              <div className="bg-slate-800/40 rounded-xl p-2.5 sm:p-3 text-center border border-slate-800">
-                <p className="whitespace-nowrap text-base sm:text-lg font-black text-indigo-400">{serverMetrics.count ? `${serverMetrics.averageLatencyMs} ms` : "No data"}</p>
-                <p className="text-[0.6rem] sm:text-[0.65rem] leading-tight text-slate-500 font-semibold uppercase tracking-wide mt-1">Avg Perceived Latency</p>
-              </div>
-              <div className="bg-slate-800/40 rounded-xl p-2.5 sm:p-3 text-center border border-slate-800">
-                <p className="whitespace-nowrap text-base sm:text-lg font-black text-emerald-400">{serverMetrics.count ? serverMetrics.reconciliations : "No data"}</p>
-                <p className="text-[0.6rem] sm:text-[0.65rem] leading-tight text-slate-500 font-semibold uppercase tracking-wide mt-1">Reconciliations</p>
-              </div>
-              <div className="col-span-2 sm:col-span-1 bg-slate-800/40 rounded-xl p-2.5 sm:p-3 text-center border border-slate-800">
-                <p className="whitespace-nowrap text-base sm:text-lg font-black text-emerald-400">{serverMetrics.count ? `${serverMetrics.consistencyPct}%` : "No data"}</p>
-                <p className="text-[0.6rem] sm:text-[0.65rem] leading-tight text-slate-500 font-semibold uppercase tracking-wide mt-1">Consistency</p>
-              </div>
+            <div className="space-y-1.5"><div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-slate-800/50 px-3 py-2.5 text-xs"><span className="text-slate-300">Predictive Rollback Risk</span><strong className="text-amber-400">{serverMetrics.count ? "No prediction rollback recorded" : "No data"}</strong></div><div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-slate-800/50 px-3 py-2.5 text-xs"><span className="text-slate-300">Cheating Resistance</span><strong className="text-amber-400">Server validates submitted answers</strong></div><div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-slate-800/50 px-3 py-2.5 text-xs"><span className="text-slate-300">Network Latency Impact</span><strong className="text-amber-400">Directly perceived by player</strong></div></div>
+          </section>
+          <section className="rounded-2xl border border-slate-800 bg-[#0d131c]/80 p-4 sm:p-5">
+            <header className="mb-4 flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/30 bg-slate-900/40"><Zap size={24} className="text-amber-400" /></div>
+              <div><h2 className="text-lg font-extrabold sm:text-xl">Optimistic Updates</h2><p className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-400">Client predicts before confirmation</p></div>
+            </header>
+            <p className="mb-4 text-sm leading-6 text-slate-300">The client predicts answer score immediately upon submission for fluid UI response, then reconciles asynchronously when the server broadcasts authoritative state.</p>
+            <div className="mb-4 grid grid-cols-3 gap-2">
+              <div className="rounded-xl border border-slate-700/70 bg-slate-900/30 p-2.5 text-center"><p className="text-base font-black text-amber-400 sm:text-xl">{optMetrics.count ? `${optMetrics.averageLatencyMs} ms` : "—"}</p><p className="mt-1 text-[9px] font-bold uppercase leading-tight text-slate-300 sm:text-[10px]">Avg perceived latency</p></div>
+              <div className="rounded-xl border border-slate-700/70 bg-slate-900/30 p-2.5 text-center"><p className="text-base font-black text-amber-400 sm:text-xl">{optMetrics.count ? optMetrics.reconciliations : "—"}</p><p className="mt-1 text-[9px] font-bold uppercase leading-tight text-slate-300 sm:text-[10px]">Reconciliations</p></div>
+              <div className="rounded-xl border border-slate-700/70 bg-slate-900/30 p-2.5 text-center"><p className="text-base font-black text-amber-400 sm:text-xl">{optMetrics.consistencyPct == null ? "—" : `${optMetrics.consistencyPct}%`}</p><p className="mt-1 text-[9px] font-bold uppercase leading-tight text-slate-300 sm:text-[10px]">Consistency</p></div>
             </div>
-
-            <div className="grid gap-2">
-              <div className="rounded-lg bg-slate-800/30 p-3 text-xs text-slate-300 sm:flex sm:items-center sm:justify-between sm:gap-4">
-                <span>Predictive Rollback Risk</span>
-                <span className="mt-1 block font-bold text-emerald-400 sm:mt-0 sm:text-right">{serverMetrics.count ? "No prediction rollback recorded" : "No data"}</span>
-              </div>
-              <div className="rounded-lg bg-slate-800/30 p-3 text-xs text-slate-300 sm:flex sm:items-center sm:justify-between sm:gap-4">
-                <span>Cheating Resistance</span>
-                <span className="mt-1 block font-bold text-emerald-400 sm:mt-0 sm:text-right">Server validates submitted answers</span>
-              </div>
-              <div className="rounded-lg bg-slate-800/30 p-3 text-xs text-slate-300 sm:flex sm:items-center sm:justify-between sm:gap-4">
-                <span>Network Latency Impact</span>
-                <span className="mt-1 block font-bold text-amber-400 sm:mt-0 sm:text-right">Directly perceived by player</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Optimistic */}
-          <div className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-4 sm:p-6 md:p-8 transition-all duration-300 hover:border-slate-700">
-            <div className="flex items-center justify-between mb-5">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 shrink-0 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-                  <Zap size={22} className="text-emerald-400" />
-                </div>
-                <div className="min-w-0">
-                  <h2 className="text-lg sm:text-xl font-extrabold">Optimistic Updates</h2>
-                  <span className="text-[0.65rem] sm:text-xs text-emerald-400 font-semibold uppercase tracking-wider">Client predicts before confirmation</span>
-                </div>
-              </div>
-            </div>
-
-            <p className="text-slate-400 text-sm leading-relaxed mb-6">
-              The client predicts answer score immediately upon submission for fluid UI response, then reconciles asynchronously when the server broadcasts authoritative state.
-            </p>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 mb-6">
-              <div className="bg-slate-800/40 rounded-xl p-2.5 sm:p-3 text-center border border-slate-800">
-                <p className="whitespace-nowrap text-base sm:text-lg font-black text-emerald-400">{optMetrics.count ? `${optMetrics.averageLatencyMs} ms` : "No data"}</p>
-                <p className="text-[0.6rem] sm:text-[0.65rem] leading-tight text-slate-500 font-semibold uppercase tracking-wide mt-1">Avg Perceived Latency</p>
-              </div>
-              <div className="bg-slate-800/40 rounded-xl p-2.5 sm:p-3 text-center border border-slate-800">
-                <p className="whitespace-nowrap text-base sm:text-lg font-black text-amber-400">{optMetrics.count ? optMetrics.reconciliations : "No data"}</p>
-                <p className="text-[0.6rem] sm:text-[0.65rem] leading-tight text-slate-500 font-semibold uppercase tracking-wide mt-1">Reconciliations</p>
-              </div>
-              <div className="col-span-2 sm:col-span-1 bg-slate-800/40 rounded-xl p-2.5 sm:p-3 text-center border border-slate-800">
-                <p className="whitespace-nowrap text-base sm:text-lg font-black text-sky-400">{optMetrics.count ? `${optMetrics.consistencyPct}%` : "No data"}</p>
-                <p className="text-[0.6rem] sm:text-[0.65rem] leading-tight text-slate-500 font-semibold uppercase tracking-wide mt-1">Consistency</p>
-              </div>
-            </div>
-
-            <div className="grid gap-2">
-              <div className="rounded-lg bg-slate-800/30 p-3 text-xs text-slate-300 sm:flex sm:items-center sm:justify-between sm:gap-4">
-                <span>UI Responsiveness</span>
-                <span className="mt-1 block font-bold text-emerald-400 sm:mt-0 sm:text-right">Client updates before server confirmation</span>
-              </div>
-              <div className="rounded-lg bg-slate-800/30 p-3 text-xs text-slate-300 sm:flex sm:items-center sm:justify-between sm:gap-4">
-                <span>Reconciliation Overhead</span>
-                <span className="mt-1 block font-bold text-amber-400 sm:mt-0 sm:text-right">Minimal (Event diff check)</span>
-              </div>
-              <div className="rounded-lg bg-slate-800/30 p-3 text-xs text-slate-300 sm:flex sm:items-center sm:justify-between sm:gap-4">
-                <span>Fault Tolerance on High Delay</span>
-                <span className="mt-1 block font-bold text-emerald-400 sm:mt-0 sm:text-right">Smooth user experience</span>
-              </div>
-            </div>
-          </div>
+            <div className="space-y-1.5"><div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-slate-800/50 px-3 py-2.5 text-xs"><span className="text-slate-300">UI Responsiveness</span><strong className="text-amber-400">Client updates before server confirmation</strong></div><div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-slate-800/50 px-3 py-2.5 text-xs"><span className="text-slate-300">Reconciliation Overhead</span><strong className="text-amber-400">Minimal (Event diff check)</strong></div><div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-slate-800/50 px-3 py-2.5 text-xs"><span className="text-slate-300">Fault Tolerance on High Delay</span><strong className="text-amber-400">Smooth user experience</strong></div></div>
+          </section>
         </div>
 
         {/* Empirical Delay Benchmark Visualization */}
@@ -340,76 +269,32 @@ export default function SyncAnalysis() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:gap-5 sm:grid-cols-2">
-            {DELAY_BUCKETS.map((tier) => {
-              const data = delayData[tier] || { serverLatency: null, optimisticLatency: null, consistencyPct: null, sampleCount: 0 };
-              const sLat = Number(data.serverLatency || 0);
-              const oLat = Number(data.optimisticLatency || 0);
-              const maxScale = 250;
-              const sWidth = data.serverLatency === null ? 0 : Math.min(100, Math.max(5, (sLat / maxScale) * 100));
-              const oWidth = data.optimisticLatency === null ? 0 : Math.min(100, Math.max(3, (oLat / maxScale) * 100));
-
-              return (
-                <div key={tier} className="min-w-0 bg-slate-900/60 rounded-xl p-3 sm:p-4 border border-slate-800/80">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <span className="rounded-lg bg-slate-800 px-2.5 py-1 text-sm font-bold text-white">Delay: {tier}</span>
-                    <span className="rounded-lg bg-slate-800/70 px-2.5 py-1 text-[11px] font-semibold text-slate-400">
-                      {data.sampleCount == null ? "Samples unavailable" : data.sampleCount ? <>Consistency <strong className="ml-1 text-emerald-400">{data.consistencyPct}%</strong></> : "No observations"}
-                    </span>
-                  </div>
-
-                  {/* Server Authoritative Bar */}
-                  <div className="space-y-4">
-                    <div>
-                      <div className="mb-1.5 flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-indigo-300">Server Model</span>
-                        <span className="text-xs font-bold text-indigo-300">{data.serverLatency === null ? "--" : `${sLat} ms`}</span>
-                      </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
-                        <div
-                          className="h-full bg-indigo-500 rounded-full transition-all duration-500"
-                          style={{ width: `${sWidth}%` }}
-                        />
-                      </div>
-                      <div className="mt-4 grid grid-cols-2 gap-2">
-                        <div className="rounded-lg border border-indigo-500/10 bg-indigo-500/5 p-2.5 text-xs">
-                          <p className="font-semibold text-indigo-300">Server-authoritative</p>
-                          <p className="mt-1 text-slate-400">
-                            Consistency: <strong className="text-emerald-300">{data.serverConsistencyPct == null ? "--" : `${data.serverConsistencyPct}%`}</strong>
-                          </p>
-                          <p className="mt-1 text-slate-400">
-                            Reconciliations: <strong className="text-slate-200">{data.serverReconciliations ?? 0}</strong>
-                          </p>
-                        </div>
-                        <div className="rounded-lg border border-emerald-500/10 bg-emerald-500/5 p-2.5 text-xs">
-                          <p className="font-semibold text-emerald-300">Optimistic</p>
-                          <p className="mt-1 text-slate-400">
-                            Consistency: <strong className="text-emerald-300">{data.optimisticConsistencyPct == null ? "--" : `${data.optimisticConsistencyPct}%`}</strong>
-                          </p>
-                          <p className="mt-1 text-slate-400">
-                            Reconciliations: <strong className="text-slate-200">{data.optimisticReconciliations ?? 0}</strong>
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Optimistic Bar */}
-                    <div>
-                      <div className="mb-1.5 flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-emerald-300">Optimistic</span>
-                        <span className="text-xs font-bold text-emerald-300">{data.optimisticLatency === null ? "--" : `${oLat} ms`}</span>
-                      </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
-                        <div
-                          className="h-full bg-emerald-500 rounded-full transition-all duration-500"
-                          style={{ width: `${oWidth}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="overflow-x-auto rounded-xl border border-slate-800/80">
+            <table className="w-full min-w-[900px] text-left text-sm">
+              <thead className="bg-slate-800/60 text-xs uppercase tracking-wide text-slate-400"><tr>
+                <th scope="col" className="px-4 py-3">Simulated delay</th>
+                <th scope="col" className="px-4 py-3">Server latency</th>
+                <th scope="col" className="px-4 py-3">Optimistic latency</th>
+                <th scope="col" className="px-4 py-3">Consistency</th>
+                <th scope="col" className="px-4 py-3">Server reconciliations</th>
+                <th scope="col" className="px-4 py-3">Optimistic reconciliations</th>
+                <th scope="col" className="px-4 py-3">Samples</th>
+              </tr></thead>
+              <tbody className="divide-y divide-slate-800 text-slate-200">
+                {DELAY_BUCKETS.map((tier) => {
+                  const data = delayData[tier] || { serverLatency: null, optimisticLatency: null, consistencyPct: null, sampleCount: 0 };
+                  return <tr key={tier}>
+                    <th scope="row" className="whitespace-nowrap px-4 py-4 font-bold text-white">{tier}</th>
+                    <td className="whitespace-nowrap px-4 py-4 text-indigo-300">{data.serverLatency == null ? "—" : `${Number(data.serverLatency)} ms`}</td>
+                    <td className="whitespace-nowrap px-4 py-4 text-emerald-300">{data.optimisticLatency == null ? "—" : `${Number(data.optimisticLatency)} ms`}</td>
+                    <td className="whitespace-nowrap px-4 py-4">{data.optimisticConsistencyPct == null ? "—" : `${data.optimisticConsistencyPct}%`}</td>
+                    <td className="px-4 py-4">{data.serverReconciliations ?? 0}</td>
+                    <td className="px-4 py-4">{data.optimisticReconciliations ?? 0}</td>
+                    <td className="px-4 py-4">{data.sampleCount == null ? "Unavailable" : data.sampleCount}</td>
+                  </tr>;
+                })}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
