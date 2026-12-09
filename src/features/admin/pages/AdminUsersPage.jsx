@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   CheckCircle,
   CircleUserRound,
+  AlertTriangle,
   Loader2,
   Mail,
   Search,
@@ -38,6 +39,7 @@ export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
   const [userSearch, setUserSearch] = useState("");
   const [selectedUserId, setSelectedUserId] = useState("");
+  const [accountToSuspend, setAccountToSuspend] = useState(null);
   const [selectedAccountDetails, setSelectedAccountDetails] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState("");
@@ -133,7 +135,6 @@ export default function AdminUsersPage() {
   const toggleSuspension = async (account) => {
     const nextSuspended = !account.is_suspended;
     const action = nextSuspended ? "suspend" : "reactivate";
-    if (!window.confirm(`${action[0].toUpperCase()}${action.slice(1)} ${account.email}?`)) return;
     setBusyUserId(account.id);
     setError("");
     setNotice("");
@@ -145,6 +146,7 @@ export default function AdminUsersPage() {
       if (!response.success) throw new Error(response.message || `Unable to ${action} account`);
       setUsers((current) => current.map((user) => user.id === account.id ? response.data : user));
       setNotice(`${account.email} has been ${nextSuspended ? "suspended" : "reactivated"}.`);
+      setAccountToSuspend(null);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -290,7 +292,7 @@ export default function AdminUsersPage() {
                         <summary aria-label={`Actions for ${account.email}`} className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"><MoreVertical size={18} /></summary>
                         <div className="absolute right-0 top-11 z-20 min-w-40 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-1.5 shadow-xl">
                           {account.role === "researcher" && <button type="button" onClick={() => removeResearcher(account)} disabled={busyUserId === account.id} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-amber-600 hover:bg-[var(--bg-secondary)] disabled:opacity-60">{busyUserId === account.id ? <Loader2 size={14} className="animate-spin" /> : <UserRoundMinus size={14} />}Remove research role</button>}
-                          <button type="button" onClick={() => toggleSuspension(account)} disabled={busyUserId === account.id} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] disabled:opacity-60">{busyUserId === account.id ? <Loader2 size={14} className="animate-spin" /> : account.is_suspended ? <UserCheck size={14} /> : <UserRoundMinus size={14} />}{account.is_suspended ? "Reactivate" : "Suspend"}</button>
+                          <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); setAccountToSuspend(account); }} disabled={busyUserId === account.id} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] disabled:opacity-60">{account.is_suspended ? <UserCheck size={14} /> : <UserRoundMinus size={14} />}{account.is_suspended ? "Reactivate" : "Suspend"}</button>
                           <button type="button" onClick={() => deleteUser(account)} disabled={busyUserId === account.id} aria-label={`Delete account for ${account.email}`} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-red-600 hover:bg-red-500/10 disabled:opacity-60">{busyUserId === account.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}Delete</button>
                         </div>
                       </details>}</td>
@@ -302,6 +304,32 @@ export default function AdminUsersPage() {
           )}
         </section>
       </div>
+
+      {accountToSuspend && <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget && !busyUserId) setAccountToSuspend(null); }}>
+        <section role="alertdialog" aria-modal="true" aria-labelledby="user-suspension-title" aria-describedby="user-suspension-description" className="w-full max-w-md rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5 shadow-2xl sm:p-6">
+          <header className="flex items-start gap-3">
+            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${accountToSuspend.is_suspended ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>
+              {accountToSuspend.is_suspended ? <UserCheck size={21} /> : <AlertTriangle size={21} />}
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 id="user-suspension-title" className="text-lg font-bold">{accountToSuspend.is_suspended ? "Reactivate this account?" : "Suspend this account?"}</h2>
+              <p className="mt-1 break-all text-sm text-[var(--text-muted)]">{accountToSuspend.email}</p>
+            </div>
+          </header>
+          <p id="user-suspension-description" className="mt-4 text-sm leading-6 text-[var(--text-muted)]">
+            {accountToSuspend.is_suspended
+              ? "Reactivating restores the user’s ability to sign in and use their account."
+              : "Suspending blocks the user from signing in and accessing authenticated features. You can reactivate the account later."}
+          </p>
+          <footer className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" onClick={() => setAccountToSuspend(null)} disabled={Boolean(busyUserId)} className="min-h-10 rounded-xl border border-[var(--border-color)] px-4 py-2 text-sm font-semibold hover:bg-[var(--bg-secondary)] disabled:opacity-50">Cancel</button>
+            <button type="button" onClick={() => toggleSuspension(accountToSuspend)} disabled={Boolean(busyUserId)} className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 ${accountToSuspend.is_suspended ? "bg-emerald-600 hover:bg-emerald-700" : "bg-amber-600 hover:bg-amber-700"}`}>
+              {busyUserId === accountToSuspend.id ? <Loader2 size={15} className="animate-spin" /> : accountToSuspend.is_suspended ? <UserCheck size={15} /> : <UserRoundMinus size={15} />}
+              {busyUserId === accountToSuspend.id ? "Updating..." : accountToSuspend.is_suspended ? "Reactivate account" : "Suspend account"}
+            </button>
+          </footer>
+        </section>
+      </div>}
 
       {selectedUserId && (
         <div

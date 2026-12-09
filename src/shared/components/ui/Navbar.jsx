@@ -220,10 +220,10 @@ export default function Navbar() {
             <div className="flex min-w-0 items-center gap-2"><img src="/logo.png" alt="" className="h-8 w-8 object-contain" /><div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{isAdmin ? "Administration" : isHost ? "Host menu" : isResearcher ? "Research" : "Menu"}</p><p className="truncate text-sm font-bold">{user?.username}</p></div></div>
             <button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Close navigation menu" className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--bg-secondary)]"><X size={19} /></button>
           </header>
-          <nav className="grid gap-1" aria-label="Mobile app navigation">
+          <nav className="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto" aria-label="Mobile app navigation">
             {desktopLinks.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end={to === "/"} onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold ${isActive ? "bg-[var(--brand-secondary)] text-white" : "text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"}`}><Icon size={18} /><span>{label}</span></NavLink>)}
           </nav>
-          <button type="button" onClick={handleLogout} className="mt-auto flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-red-500 hover:bg-red-500/10"><LogOut size={18} /><span>Logout</span></button>
+          <button type="button" onClick={handleLogout} className="sticky bottom-0 mt-auto flex min-h-11 shrink-0 items-center gap-3 border-t border-[var(--border-color)] bg-[var(--bg-card)] px-3 pt-2 text-sm font-semibold text-red-500 hover:bg-red-500/10"><LogOut size={18} /><span>Logout</span></button>
         </aside>
       </div>}
 
