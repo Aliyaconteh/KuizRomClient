@@ -255,7 +255,7 @@ export default function SyncAnalysis() {
                 <BarChart2 size={20} className="text-sky-400" />
                 Latency Comparison by Simulated Delay
               </h2>
-              <p className="text-slate-400 text-xs mt-1">Empirical response times across 0ms, 50ms, 100ms, and 200ms delay tiers.</p>
+              <p className="text-slate-400 text-xs mt-1">Latency is averaged by strategy. Consistency compares optimistic predictions with server scores; samples counts all logged events.</p>
             </div>
             <div className="hidden sm:flex items-center gap-4 text-xs">
               <div className="flex items-center gap-1.5">
@@ -287,7 +287,7 @@ export default function SyncAnalysis() {
                     <th scope="row" className="whitespace-nowrap px-4 py-4 font-bold text-white">{tier}</th>
                     <td className="whitespace-nowrap px-4 py-4 text-indigo-300">{data.serverLatency == null ? "—" : `${Number(data.serverLatency)} ms`}</td>
                     <td className="whitespace-nowrap px-4 py-4 text-emerald-300">{data.optimisticLatency == null ? "—" : `${Number(data.optimisticLatency)} ms`}</td>
-                    <td className="whitespace-nowrap px-4 py-4">{data.optimisticConsistencyPct == null ? "—" : `${data.optimisticConsistencyPct}%`}</td>
+                    <td className="whitespace-nowrap px-4 py-4">{data.optimisticConsistencyPct == null ? <span className="text-slate-500">No comparisons</span> : <><span>{data.optimisticConsistencyPct}%</span><span className="mt-1 block text-[11px] text-slate-500">{data.optimisticComparisonCount ?? 0} comparisons</span></>}</td>
                     <td className="px-4 py-4">{data.serverReconciliations ?? 0}</td>
                     <td className="px-4 py-4">{data.optimisticReconciliations ?? 0}</td>
                     <td className="px-4 py-4">{data.sampleCount == null ? "Unavailable" : data.sampleCount}</td>
