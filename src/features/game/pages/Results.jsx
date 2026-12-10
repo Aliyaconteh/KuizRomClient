@@ -93,17 +93,17 @@ export default function Results() {
 
   return (
     <div
-      className={`min-h-screen bg-[#060a0f] text-white px-4 py-10 relative overflow-hidden transition-opacity duration-700 ${mounted ? "opacity-100" : "opacity-0"}`}
+      className={`min-h-screen bg-[#060a0f] text-white px-3 py-4 sm:px-4 sm:py-6 relative overflow-hidden transition-opacity duration-700 ${mounted ? "opacity-100" : "opacity-0"}`}
     >
       {/* Ambient blobs */}
       <div className="absolute w-[520px] h-[520px] rounded-full bg-amber-500/6 blur-[90px] -top-32 -right-36 pointer-events-none" />
       <div className="absolute w-[380px] h-[380px] rounded-full bg-indigo-500/6 blur-[80px] -bottom-20 -left-16 pointer-events-none" />
 
-      <div className="max-w-3xl mx-auto relative">
+      <div className="max-w-5xl mx-auto relative">
         {/* Header */}
-        <div className="text-center mb-8" style={{ animation: "slideUp 0.5s ease both" }}>
-          <p className="text-slate-500 uppercase tracking-[0.12em] text-sm font-semibold">Room {roomCode}</p>
-          <h1 className="text-4xl md:text-5xl font-extrabold mt-2">
+        <div className="text-center mb-4 sm:mb-6" style={{ animation: "slideUp 0.5s ease both" }}>
+          <p className="text-slate-500 uppercase tracking-[0.12em] text-xs sm:text-sm font-semibold">Room {roomCode}</p>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mt-1">
             Game Results
             
           </h1>
@@ -111,21 +111,21 @@ export default function Results() {
 
         {/* Stats summary */}
         {sorted.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6" style={{ animation: "slideUp 0.5s ease both", animationDelay: "0.1s" }}>
-            <div className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-4 text-center">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4" style={{ animation: "slideUp 0.5s ease both", animationDelay: "0.1s" }}>
+            <div className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-2 sm:p-3 text-center">
               <Users size={16} className="text-indigo-400 mx-auto mb-1" />
-              <p className="text-2xl font-black text-white">{sorted.length}</p>
-              <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide">Players</p>
+              <p className="text-xl sm:text-2xl font-black text-white">{sorted.length}</p>
+              <p className="text-[0.6rem] sm:text-xs text-slate-500 font-semibold uppercase tracking-wide">Players</p>
             </div>
-            <div className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-4 text-center">
+            <div className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-2 sm:p-3 text-center">
               <Star size={16} className="text-emerald-400 mx-auto mb-1" />
-              <p className="text-2xl font-black text-white">{Number(winner?.score || 0)}</p>
-              <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide">Top Score</p>
+              <p className="text-xl sm:text-2xl font-black text-white">{Number(winner?.score || 0)}</p>
+              <p className="text-[0.6rem] sm:text-xs text-slate-500 font-semibold uppercase tracking-wide">Top Score</p>
             </div>
-            <div className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-4 text-center">
+            <div className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-2 sm:p-3 text-center">
               <Trophy size={16} className="text-amber-400 mx-auto mb-1" />
-              <p className="text-2xl font-black text-white">{totalScore}</p>
-              <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide">Total Points</p>
+              <p className="text-xl sm:text-2xl font-black text-white">{totalScore}</p>
+              <p className="text-[0.6rem] sm:text-xs text-slate-500 font-semibold uppercase tracking-wide">Total Points</p>
             </div>
           </div>
         )}
@@ -133,16 +133,16 @@ export default function Results() {
         {/* Winner banner */}
         {winner && (
           <div
-            className="bg-gradient-to-br from-amber-500/15 to-orange-500/10 border border-amber-500/30 rounded-2xl p-6 mb-6 text-center relative overflow-hidden"
+            className="bg-gradient-to-br from-amber-500/15 to-orange-500/10 border border-amber-500/30 rounded-2xl p-4 sm:p-5 mb-4 text-center relative overflow-hidden"
             style={{ animation: "confettiBurst 0.5s cubic-bezier(0.34,1.56,0.64,1) both", animationDelay: "0.2s" }}
           >
             <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent" />
             <div className="relative">
-              <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center mx-auto mb-3">
-                <Crown size={24} className="text-amber-400" />
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center mx-auto mb-2">
+                <Crown size={21} className="text-amber-400" />
               </div>
               <p className="text-xs font-bold uppercase tracking-[0.15em] text-amber-400">Winner</p>
-              <h2 className="text-3xl font-extrabold mt-1 text-white">
+              <h2 className="text-2xl sm:text-3xl font-extrabold mt-1 text-white break-words">
                 {winner.username || "Player"}
               </h2>
               <p className="font-bold mt-1 text-amber-300">{Number(winner.score || 0)} points</p>
@@ -151,7 +151,7 @@ export default function Results() {
         )}
 
         {/* Action Toolbar */}
-        <div className="mb-6 grid grid-cols-1 gap-2 rounded-2xl border border-slate-800 bg-[#0d131c]/80 p-3 sm:grid-cols-2 sm:p-4 lg:flex lg:items-center lg:justify-between">
+        <div className="mb-4 grid grid-cols-1 gap-2 rounded-2xl border border-slate-800 bg-[#0d131c]/80 p-2 sm:grid-cols-2 sm:p-3 lg:flex lg:items-center lg:justify-between">
           <div className="contents">
             <button
               onClick={() => setShowReview(!showReview)}
@@ -238,7 +238,7 @@ export default function Results() {
         )}
 
         {/* Leaderboard */}
-        <div className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-6">
+        <div className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-2xl font-extrabold flex items-center gap-2">
               <Trophy size={18} className="text-amber-400" />

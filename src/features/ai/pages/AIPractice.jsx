@@ -45,11 +45,11 @@ const fadeUp = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } }
 };
 
-function loadChatHistory() {
+function loadChatHistory(storageKey) {
   if (typeof window === "undefined") return [];
 
   try {
-    const stored = JSON.parse(window.localStorage.getItem(CHAT_STORAGE_KEY) || "null");
+    const stored = JSON.parse(window.localStorage.getItem(storageKey) || "null");
     if (Array.isArray(stored)) {
       const messages = stored.filter((item) => item?.role && item?.content);
       if (!messages.length) return [];
@@ -120,16 +120,19 @@ function renderFormattedReply(content) {
 }
 
 export default function AIPractice() {
-  const { authFetch } = useAuth();
+  const { authFetch, user, isAuthenticated } = useAuth();
   const { addToast } = useToast();
+  const ownerId = isAuthenticated && user?.id ? String(user.id) : "guest";
+  const chatStorageKey = `${CHAT_STORAGE_KEY}:${ownerId}`;
+  const draftStorageKey = `${CHAT_DRAFT_KEY}:${ownerId}`;
   const prefersReducedMotion = useReducedMotion();
   const instanceId = useId();
-  const [chatHistory, setChatHistory] = useState(loadChatHistory);
-  const [activeChatId, setActiveChatId] = useState(() => loadChatHistory()[0]?.id || null);
+  const [chatHistory, setChatHistory] = useState(() => loadChatHistory(chatStorageKey));
+  const [activeChatId, setActiveChatId] = useState(() => loadChatHistory(chatStorageKey)[0]?.id || null);
   const [draft, setDraft] = useState(() => {
     if (typeof window === "undefined") return "";
     try {
-      return window.localStorage.getItem(CHAT_DRAFT_KEY) || "";
+      return window.localStorage.getItem(draftStorageKey) || "";
     } catch {
       return "";
     }
@@ -143,6 +146,7 @@ export default function AIPractice() {
   const composerRef = useRef(null);
   const fileInputRef = useRef(null);
   const chatSequenceRef = useRef(0);
+  const storageOwnerRef = useRef(ownerId);
   const activeChat = chatHistory.find((chat) => chat.id === activeChatId);
   const messages = activeChat?.messages || starterMessages;
   const conversationMessages = messages.filter(
@@ -175,20 +179,38 @@ export default function AIPractice() {
   }, [draft]);
 
   useEffect(() => {
+    if (storageOwnerRef.current === ownerId) return;
+    storageOwnerRef.current = ownerId;
+    const nextHistory = loadChatHistory(chatStorageKey);
+    setChatHistory(nextHistory);
+    setActiveChatId(nextHistory[0]?.id || null);
     try {
-      window.localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify({ conversations: chatHistory }));
+      setDraft(window.localStorage.getItem(draftStorageKey) || "");
     } catch {
-      addToast("Could not save chat history in this browser.", { type: "error" });
+      setDraft("");
     }
-  }, [chatHistory, addToast]);
+    setError("");
+    setRetryRequest(null);
+    setSelectedFile(null);
+    setSidebarOpen(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }, [ownerId, chatStorageKey, draftStorageKey]);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(CHAT_DRAFT_KEY, draft);
+      window.localStorage.setItem(chatStorageKey, JSON.stringify({ conversations: chatHistory }));
+    } catch {
+      addToast("Could not save chat history in this browser.", { type: "error" });
+    }
+  }, [chatHistory, addToast, chatStorageKey]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(draftStorageKey, draft);
     } catch {
       // Ignore storage failures and keep the chat usable.
     }
-  }, [draft]);
+  }, [draft, draftStorageKey]);
 
   const resetChat = () => {
     setActiveChatId(null);
@@ -198,7 +220,7 @@ export default function AIPractice() {
     setSelectedFile(null);
     setSidebarOpen(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
-    window.localStorage.removeItem(CHAT_DRAFT_KEY);
+    window.localStorage.removeItem(draftStorageKey);
   };
 
   const deleteChat = (chatId) => {
@@ -215,7 +237,7 @@ export default function AIPractice() {
         setRetryRequest(null);
         setSelectedFile(null);
         if (fileInputRef.current) fileInputRef.current.value = "";
-        window.localStorage.removeItem(CHAT_DRAFT_KEY);
+        window.localStorage.removeItem(draftStorageKey);
       }
 
       return next;

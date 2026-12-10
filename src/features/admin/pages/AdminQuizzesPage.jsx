@@ -14,6 +14,7 @@ export default function AdminQuizzesPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState("");
+  const [quizPendingDelete, setQuizPendingDelete] = useState(null);
   const [selectedQuizId, setSelectedQuizId] = useState("");
   const [quizDetails, setQuizDetails] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
@@ -49,8 +50,9 @@ export default function AdminQuizzesPage() {
     );
   }, [quizzes, search]);
 
-  const deleteQuiz = async (quiz) => {
-    if (!window.confirm(`Permanently delete "${quiz.title}" and its questions? This cannot be undone.`)) return;
+  const deleteQuiz = async () => {
+    const quiz = quizPendingDelete;
+    if (!quiz) return;
     setDeletingId(quiz.id);
     setError("");
     setNotice("");
@@ -60,6 +62,7 @@ export default function AdminQuizzesPage() {
       if (!response.success) throw new Error(response.message || "Unable to delete quiz");
       setQuizzes((current) => current.filter((item) => item.id !== quiz.id));
       setNotice(`Quiz "${quiz.title}" was removed.`);
+      setQuizPendingDelete(null);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -159,7 +162,7 @@ export default function AdminQuizzesPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => deleteQuiz(quiz)}
+                        onClick={() => setQuizPendingDelete(quiz)}
                         disabled={deletingId === quiz.id}
                         aria-label={`Delete inappropriate quiz ${quiz.title}`}
                         className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-red-500/30 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-500/10 disabled:opacity-60 sm:w-36"
@@ -180,6 +183,54 @@ export default function AdminQuizzesPage() {
           )}
         </section>
       </div>
+
+      {quizPendingDelete && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !deletingId) setQuizPendingDelete(null);
+          }}
+        >
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-quiz-title"
+            aria-describedby="delete-quiz-description"
+            className="w-full max-w-md rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 shadow-2xl"
+          >
+            <div className="flex items-start gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-500">
+                <Trash2 size={21} aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h2 id="delete-quiz-title" className="text-lg font-bold">Remove this quiz?</h2>
+                <p id="delete-quiz-description" className="mt-2 break-words text-sm leading-6 text-[var(--text-muted)]">
+                  Permanently delete <span className="font-semibold text-[var(--text-primary)]">{quizPendingDelete.title}</span> and its questions? This cannot be undone.
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 flex flex-col-reverse justify-end gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setQuizPendingDelete(null)}
+                disabled={Boolean(deletingId)}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border-color)] px-4 py-2 text-sm font-semibold hover:bg-[var(--app-surface-2)] disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={deleteQuiz}
+                disabled={Boolean(deletingId)}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+              >
+                {deletingId ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} aria-hidden="true" />}
+                {deletingId ? "Removing..." : "Remove quiz"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {selectedQuizId && (
         <div

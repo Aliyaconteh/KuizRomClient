@@ -93,7 +93,7 @@ export default function AdminRoomsPage() {
         {notice && <div role="status" className="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700">{notice}</div>}
 
         <section className="mt-7 grid grid-cols-2 gap-3 sm:max-w-lg">
-          <div className={`${cardClass} p-4`}><p className="flex items-center gap-2 text-sm text-[var(--text-muted)]"><Clock3 size={16} className="text-amber-500" /> Waiting</p><p className="mt-2 text-2xl font-extrabold">{loading ? "—" : waitingCount}</p></div>
+          <div className={`${cardClass} p-4`}><p className="flex items-center gap-2 text-sm text-[var(--text-muted)]"><Clock3 size={16} className="text-amber-500" /> Waiting rooms</p><p className="mt-2 text-2xl font-extrabold" aria-live="polite">{loading ? "—" : waitingCount}</p></div>
           <div className={`${cardClass} p-4`}><p className="flex items-center gap-2 text-sm text-[var(--text-muted)]"><Radio size={16} className="text-emerald-500" /> Active</p><p className="mt-2 text-2xl font-extrabold">{loading ? "—" : activeCount}</p></div>
         </section>
 

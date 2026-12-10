@@ -9,6 +9,7 @@ const statCards = [
   { key: "users", label: "Registered users", icon: Users },
   { key: "quizzes", label: "Quizzes", icon: BookOpen },
   { key: "activeRooms", label: "Active rooms", icon: Radio },
+  { key: "waitingRooms", label: "Waiting rooms", icon: Clock3 },
   { key: "finishedRooms", label: "Finished rooms", icon: Clock3 },
   { key: "synchronizationEvents", label: "Sync events", icon: Activity }
 ];
@@ -52,7 +53,7 @@ export default function AdminDashboard() {
 
         {error && <div role="alert" className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{error}</div>}
 
-        <section className="mt-8 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-5" aria-label="System statistics">
+        <section className="mt-8 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-6" aria-label="System statistics">
           {statCards.map(({ key, label, icon: Icon }) => <div key={key} className={`${cardClass} p-3 sm:p-4`}><div className="flex items-center gap-2 text-[11px] font-semibold leading-4 text-[var(--text-muted)] sm:text-xs"><Icon size={15} className="shrink-0 text-indigo-400" aria-hidden="true" />{label}</div><p className="mt-2 text-xl font-extrabold sm:mt-3 sm:text-2xl">{loading ? <Loader2 size={20} className="animate-spin" aria-label="Loading" /> : overview?.[key] ?? 0}</p></div>)}
         </section>
 

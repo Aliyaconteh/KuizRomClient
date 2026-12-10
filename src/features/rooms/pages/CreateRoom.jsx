@@ -319,19 +319,19 @@ export default function CreateRoom() {
             transform: skewX(-15deg); animation: cr-shimmer 2.8s infinite;
           }
         `}</style>
-        <div className="min-h-screen bg-[#060a0f] flex items-center justify-center p-6 relative overflow-hidden" >
+        <div className="min-h-screen bg-[#060a0f] flex items-center justify-center px-3 py-3 sm:p-4 relative overflow-hidden" >
           <BackgroundGrid />
           {/* blobs */}
           <div className="absolute w-[500px] h-[500px] rounded-full bg-indigo-500/10 blur-[100px] -top-40 -right-32 pointer-events-none" />
           <div className="absolute w-[360px] h-[360px] rounded-full bg-violet-500/10 blur-[80px] -bottom-20 -left-20 pointer-events-none" />
 
-          <div className="relative w-full max-w-[420px] bg-[#0d131c]/90 border border-indigo-500/[0.15] rounded-3xl px-8 py-10 shadow-2xl"
+          <div className="relative w-full max-w-[420px] max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-[#0d131c]/90 border border-indigo-500/[0.15] rounded-3xl px-4 py-4 sm:px-6 sm:py-5 shadow-2xl"
                style={{ animation: "cr-pop 0.4s cubic-bezier(0.34,1.56,0.64,1) both" }}>
             {/* top shimmer line */}
             <div className="absolute top-0 left-1/4 right-1/4 h-px bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent rounded-full" />
 
             {/* success badge */}
-            <div className="flex items-center gap-2 mb-6">
+            <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
                 <Check size={15} className="text-emerald-400" />
               </div>
@@ -346,29 +346,29 @@ export default function CreateRoom() {
                 Invite
               </em>
             </h1>
-            <p className="text-sm text-slate-500 mb-7">Players can join using the code or QR scan</p>
+            <p className="text-sm text-slate-500 mb-4">Players can join using the code or QR scan</p>
 
             {/* room code display */}
-            <div className="bg-[#0a0f1a] border border-indigo-500/20 rounded-2xl p-5 mb-4 text-center">
+            <div className="bg-[#0a0f1a] border border-indigo-500/20 rounded-2xl px-3 py-3 sm:p-4 mb-3 text-center">
               <p className="text-[0.65rem] font-semibold tracking-[0.15em] uppercase text-slate-600 mb-2">Room Code</p>
-              <p className="text-4xl sm:text-5xl font-extrabold tracking-[0.18em] text-indigo-300">
+              <p className="text-3xl sm:text-4xl font-extrabold tracking-[0.12em] sm:tracking-[0.18em] text-indigo-300 break-all">
                 {createdRoomCode}
               </p>
             </div>
 
             {/* QR code */}
-            <div className="flex justify-center mb-4">
-              <div className="bg-white p-4 rounded-2xl shadow-[0_0_32px_rgba(99,102,241,0.15)]">
-                <QRCodeCanvas value={joinUrl} size={160} level="H" includeMargin={false} className="w-36 h-36 sm:w-[180px] sm:h-[180px]" />
+            <div className="flex justify-center mb-3">
+              <div className="bg-white p-2.5 rounded-2xl shadow-[0_0_32px_rgba(99,102,241,0.15)]">
+                <QRCodeCanvas value={joinUrl} size={150} level="H" includeMargin={false} className="w-28 h-28 sm:w-36 sm:h-36" />
               </div>
             </div>
 
-            <p className="text-center text-[0.75rem] text-slate-600 mb-5">
+            <p className="text-center text-[0.75rem] text-slate-600 mb-3">
               Scan to open the join page with the code pre-filled
             </p>
 
             {/* copy actions */}
-            <div className="flex flex-col gap-2.5 mb-5">
+            <div className="flex flex-col gap-2 mb-3">
               <CopyButton text={createdRoomCode} label="Copy Room Code" variant="primary" />
               <CopyButton text={joinUrl} label="Copy Join Link" variant="secondary" />
             </div>
@@ -376,7 +376,7 @@ export default function CreateRoom() {
             {/* enter waiting room */}
             <button
               onClick={() => navigate(`/waiting-room/${createdRoomCode}`)}
-              className="cr-btn-shine w-full py-3.5 rounded-2xl font-bold text-[0.9375rem] text-white bg-gradient-to-br from-emerald-600 to-emerald-500 shadow-[0_4px_20px_rgba(16,185,129,0.28)] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(16,185,129,0.4)] active:translate-y-0 transition-all duration-200 flex items-center justify-center gap-2"
+              className="cr-btn-shine w-full py-3 rounded-2xl font-bold text-[0.9375rem] text-white bg-gradient-to-br from-emerald-600 to-emerald-500 shadow-[0_4px_20px_rgba(16,185,129,0.28)] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(16,185,129,0.4)] active:translate-y-0 transition-all duration-200 flex items-center justify-center gap-2"
               
             >
               <LogIn size={16} />
