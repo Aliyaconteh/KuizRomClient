@@ -38,6 +38,9 @@ export default function GameRoom() {
 
   const [selectedAnswer, setSelectedAnswer] = useState("");
   const [answerStatus, setAnswerStatus] = useState("idle");
+  const [answerFeedback, setAnswerFeedback] = useState("");
+  const [answerOutcome, setAnswerOutcome] = useState(null);
+  const [revealedCorrectAnswer, setRevealedCorrectAnswer] = useState("");
   const [questionNumber, setQuestionNumber] = useState(0);
   const [error, setError] = useState("");
   const [mounted, setMounted] = useState(false);
@@ -50,6 +53,7 @@ export default function GameRoom() {
   const [reconciliationCount, setReconciliationCount] = useState(0);
   const clientTimestampRef = useRef(null);
   const questionTimingRef = useRef(null);
+  const seenReconciliationEventsRef = useRef(new Set());
   const previousRoundRef = useRef(null);
   const [rankChanges, setRankChanges] = useState({});
   const [leaderChange, setLeaderChange] = useState(null);
@@ -67,6 +71,7 @@ export default function GameRoom() {
 
   useEffect(() => {
     previousRoundRef.current = null;
+    seenReconciliationEventsRef.current.clear();
     setRankChanges({});
     setLeaderChange(null);
     setPreviousLeaderboard([]);
@@ -132,6 +137,9 @@ export default function GameRoom() {
       setTotalQuestions(data.totalQuestions || 0);
       setSelectedAnswer("");
       setAnswerStatus("idle");
+      setAnswerFeedback("");
+      setAnswerOutcome(null);
+      setRevealedCorrectAnswer("");
       setError("");
       setReconciliationAlert(null);
       setQuestionKey((k) => k + 1);
@@ -161,9 +169,7 @@ export default function GameRoom() {
       }
     };
     const handleAnswerResult = (data) => {
-      if (data && data.revealedCorrectAnswer) {
-        // Option to display revealed correct answer if broadcasted
-      }
+      if (data?.revealedCorrectAnswer) setRevealedCorrectAnswer(data.revealedCorrectAnswer);
     };
     const handleQuestionEnded = (data) => {
       const roundLeaderboard = data.leaderboard || [];
@@ -223,6 +229,17 @@ export default function GameRoom() {
 
     const handleConfirmed = (data) => {
       setAnswerStatus("submitted");
+      setAnswerOutcome(Boolean(data.isCorrect));
+      const earnedPoints = Number(data.pointsAwarded || 0);
+      const scoreMessage = data.isCorrect
+        ? `Correct answer. Server awarded ${earnedPoints} points.`
+        : "Incorrect answer. Server awarded 0 points.";
+      const model = String(data.model || "").toLowerCase();
+      setAnswerFeedback(
+        model.includes("optimistic") && data.reconciliationRequired
+          ? `${scoreMessage} Server corrected the predicted total from ${Number(data.predictedScore || 0)} to ${Number(data.serverScore || 0)}.`
+          : scoreMessage
+      );
       const latency = Date.now() - clientTimestampRef.current;
       setMetrics((prev) => ({
         ...prev,
@@ -236,7 +253,6 @@ export default function GameRoom() {
       }
 
       if (data.reconciliationRequired) {
-        setReconciliationCount((c) => c + 1);
         setReconciliationAlert({
           message: `Score reconciled with server authoritative state (diff: ${data.scoreDifference > 0 ? "+" : ""}${data.scoreDifference} pts)`,
           type: "warning"
@@ -247,7 +263,16 @@ export default function GameRoom() {
     };
 
     const handleReconciled = (data) => {
+      const eventKey = [
+        data.questionId || "legacy",
+        data.playerId || "player",
+        Number(data.predictedScore || 0),
+        Number(data.serverScore || 0)
+      ].join(":");
+      if (seenReconciliationEventsRef.current.has(eventKey)) return;
+      seenReconciliationEventsRef.current.add(eventKey);
       setReconciliationCount((c) => c + 1);
+      setAnswerFeedback(`Server corrected the predicted total from ${Number(data.predictedScore || 0)} to ${Number(data.serverScore || 0)}.`);
       setReconciliationAlert({
         message: `Optimistic reconciliation: predicted ${data.predictedScore} pts, confirmed ${data.serverScore} pts.`,
         type: "info"
@@ -256,6 +281,8 @@ export default function GameRoom() {
 
     const handleRejected = (data) => {
       setAnswerStatus("rejected");
+      setAnswerOutcome(false);
+      setAnswerFeedback(`Server rejected the answer: ${data.reason || "Answer could not be submitted."}`);
       setError(data.reason || "Answer could not be submitted.");
     };
 
@@ -280,6 +307,7 @@ export default function GameRoom() {
     const handleError = (data) => {
       const msg = data.message || "Something went wrong in the game room.";
       setError(msg);
+      setAnswerFeedback("");
       addToast(msg, { type: "error" });
       setAnswerStatus("idle");
     };
@@ -347,6 +375,9 @@ export default function GameRoom() {
 
     setSelectedAnswer(answer);
     setAnswerStatus("pending");
+    setAnswerFeedback(isOptimistic
+      ? `Predicted +${predictedPoints} points if correct. Waiting for server confirmation...`
+      : "Answer submitted. Waiting for server confirmation...");
 
     if (isOptimistic) {
       setClientPredictedScore(predictedTotalScore);
@@ -543,8 +574,8 @@ export default function GameRoom() {
                 {currentQuestion.options.map((option, idx) => {
                   const isSelected = selectedAnswer === option;
                   const isDisabled = Number(timeRemaining || 0) <= 0 || ["pending", "submitted"].includes(answerStatus);
-                  const showCorrect = false;
-                  const showWrong = false;
+                  const showCorrect = Boolean(revealedCorrectAnswer) && option === revealedCorrectAnswer;
+                  const showWrong = Boolean(revealedCorrectAnswer) && isSelected && option !== revealedCorrectAnswer;
 
                   let optionStyle = "bg-[var(--app-surface-2)] border-[var(--app-border)] hover:border-[var(--brand-secondary)] hover:bg-[var(--bg-card-hover)]";
                   if (isSelected && answerStatus === "pending") optionStyle = "bg-[color:rgba(247,166,43,0.1)] border-[var(--brand-primary)]";
@@ -571,6 +602,18 @@ export default function GameRoom() {
                   );
                 })}
               </div>
+
+              {answerFeedback && (
+                <p className={`mt-4 rounded-xl border px-4 py-3 text-sm font-semibold ${
+                  answerStatus === "pending"
+                    ? "border-sky-500/25 bg-sky-500/10 text-sky-300"
+                    : answerStatus === "rejected" || answerOutcome === false
+                      ? "border-red-500/25 bg-red-500/10 text-red-300"
+                      : "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
+                }`} role="status" aria-live="polite">
+                  {answerFeedback}
+                </p>
+              )}
 
               {isHost && (
                 <div className="flex flex-wrap gap-3 mt-8">
