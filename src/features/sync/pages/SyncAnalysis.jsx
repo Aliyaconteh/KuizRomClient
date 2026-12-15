@@ -89,6 +89,10 @@ export default function SyncAnalysis() {
   const serverMetrics = activeData?.byMode?.server || { averageLatencyMs: null, reconciliations: 0, consistencyPct: null, count: 0 };
   const optMetrics = activeData?.byMode?.optimistic || { averageLatencyMs: null, reconciliations: 0, consistencyPct: null, count: 0 };
   const delayData = activeData?.byDelay || {};
+  const confirmedWrongCount = Math.max(
+    0,
+    Number(optMetrics.consistencyCount || 0) - Number(optMetrics.consistentCount || 0)
+  );
 
   return (
     <div
@@ -201,19 +205,24 @@ export default function SyncAnalysis() {
           <div className="bg-[#0d131c]/90 border border-slate-800 rounded-2xl p-5">
             <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold uppercase mb-2">
               <CheckCircle size={14} className="text-emerald-400" />
-              Optimistic Consistency
+              Optimistic Answer Consistency
             </div>
             <p className="text-3xl font-black text-emerald-400">{activeData?.consistencyRatePct == null ? "No data" : `${activeData.consistencyRatePct}%`}</p>
-            <p className="text-xs text-slate-500 mt-1">Optimistic predictions matching server-confirmed scores</p>
+            <p className="text-xs text-slate-500 mt-1">
+              {optMetrics.consistentCount ?? 0} of {optMetrics.consistencyCount ?? 0} optimistic answers confirmed correct
+            </p>
           </div>
 
           <div className="bg-[#0d131c]/90 border border-slate-800 rounded-2xl p-5">
             <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold uppercase mb-2">
               <RefreshCw size={14} className="text-amber-400" />
-              Reconciliations
+              Optimistic Reconciliation
             </div>
-            <p className="text-3xl font-black text-amber-400">{activeData?.totalEvents ? activeData.reconciliationCount : "No data"}</p>
-            <p className="text-xs text-slate-500 mt-1">Optimistic predictions adjusted by server</p>
+            <p className="text-3xl font-black text-amber-400">
+              {optMetrics.consistencyCount ? `${confirmedWrongCount} of ${optMetrics.consistencyCount}` : "No data"}
+            </p>
+            <p className="text-xs text-slate-500 mt-1">Optimistic answers confirmed wrong by the server</p>
+            <p className="mt-1 text-[11px] text-slate-600">{optMetrics.reconciliations ?? 0} score reconciliations</p>
           </div>
         </div>
 
@@ -255,7 +264,7 @@ export default function SyncAnalysis() {
                 <BarChart2 size={20} className="text-sky-400" />
                 Latency Comparison by Simulated Delay
               </h2>
-              <p className="text-slate-400 text-xs mt-1">Latency is averaged by strategy. Consistency compares optimistic predictions with server scores; samples counts all logged events.</p>
+              <p className="text-slate-400 text-xs mt-1">Latency is averaged by strategy. Consistency is the percentage of optimistic answers the server confirms as correct; samples count all logged events.</p>
             </div>
             <div className="hidden sm:flex items-center gap-4 text-xs">
               <div className="flex items-center gap-1.5">
@@ -287,9 +296,16 @@ export default function SyncAnalysis() {
                     <th scope="row" className="whitespace-nowrap px-4 py-4 font-bold text-white">{tier}</th>
                     <td className="whitespace-nowrap px-4 py-4 text-indigo-300">{data.serverLatency == null ? "—" : `${Number(data.serverLatency)} ms`}</td>
                     <td className="whitespace-nowrap px-4 py-4 text-emerald-300">{data.optimisticLatency == null ? "—" : `${Number(data.optimisticLatency)} ms`}</td>
-                    <td className="whitespace-nowrap px-4 py-4">{data.optimisticConsistencyPct == null ? <span className="text-slate-500">No comparisons</span> : <><span>{data.optimisticConsistencyPct}%</span><span className="mt-1 block text-[11px] text-slate-500">{data.optimisticComparisonCount ?? 0} comparisons</span></>}</td>
+                    <td className="whitespace-nowrap px-4 py-4">{data.optimisticConsistencyPct == null ? <span className="text-slate-500">No answers checked</span> : <><span>{data.optimisticConsistencyPct}%</span><span className="mt-1 block text-[11px] text-slate-500">{data.optimisticConsistentCount ?? 0} of {data.optimisticComparisonCount ?? 0} confirmed correct</span></>}</td>
                     <td className="px-4 py-4">{data.serverReconciliations ?? 0}</td>
-                    <td className="px-4 py-4">{data.optimisticReconciliations ?? 0}</td>
+                    <td className="px-4 py-4">
+                      <span>{data.optimisticReconciliations ?? 0} score corrections</span>
+                      {data.optimisticComparisonCount > 0 && (
+                        <span className="mt-1 block whitespace-nowrap text-[11px] text-slate-500">
+                          {(data.optimisticComparisonCount ?? 0) - (data.optimisticConsistentCount ?? 0)} of {data.optimisticComparisonCount} answers confirmed wrong
+                        </span>
+                      )}
+                    </td>
                     <td className="px-4 py-4">{data.sampleCount == null ? "Unavailable" : data.sampleCount}</td>
                   </tr>;
                 })}

@@ -49,6 +49,7 @@ export default function GameRoom() {
   const [roomDelayMs, setRoomDelayMs] = useState(0);
   const [reconciliationCount, setReconciliationCount] = useState(0);
   const clientTimestampRef = useRef(null);
+  const questionTimingRef = useRef(null);
   const previousRoundRef = useRef(null);
   const [rankChanges, setRankChanges] = useState({});
   const [leaderChange, setLeaderChange] = useState(null);
@@ -116,6 +117,15 @@ export default function GameRoom() {
     });
 
     const handleQuestion = (data) => {
+      const clientReceivedAt = Date.now();
+      const serverTime = Number(data.serverTime);
+      const serverQuestionStart = Number(data.questionStartedAt);
+      questionTimingRef.current = {
+        clientReceivedAt,
+        elapsedAtClientReceive: Number.isFinite(serverTime) && Number.isFinite(serverQuestionStart)
+          ? Math.max(0, serverTime - serverQuestionStart)
+          : 0
+      };
       setLeaderboardPhase(false);
       setCurrentQuestion(data.question);
       setQuestionNumber(data.questionNumber || 1);
@@ -322,8 +332,12 @@ export default function GameRoom() {
     const isOptimistic = roomSyncMode.toLowerCase().includes("optimistic");
 
     // Compute optimistic score prediction
-    const timeLimit = currentQuestion.timeLimit || 15;
-    const remainingRatio = Math.max(0, timeRemaining / timeLimit);
+    const timeLimit = Math.max(5, Number(currentQuestion.timeLimit || 15));
+    const timing = questionTimingRef.current;
+    const elapsedMs = timing
+      ? timing.elapsedAtClientReceive + Math.max(0, Date.now() - timing.clientReceivedAt)
+      : Math.max(0, (timeLimit - Number(timeRemaining || 0)) * 1000);
+    const remainingRatio = Math.max(0, (timeLimit * 1000 - elapsedMs) / (timeLimit * 1000));
     const predictedPoints = Math.round(1000 * remainingRatio);
 
     const currentPlayerScore = Number(
