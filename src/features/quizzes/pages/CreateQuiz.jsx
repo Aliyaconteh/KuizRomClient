@@ -34,6 +34,7 @@ const CorrectAnswerSelect = memo(function CorrectAnswerSelect({
   hasError
 }) {
   const [open, setOpen] = useState(false);
+  const [openUp, setOpenUp] = useState(false);
   const ref = useRef();
 
   useEffect(() => {
@@ -53,7 +54,15 @@ const CorrectAnswerSelect = memo(function CorrectAnswerSelect({
     <div className="relative" ref={ref}>
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open && ref.current) {
+            const bounds = ref.current.getBoundingClientRect();
+            const menuHeight = Math.min(filtered.length * 44, 240);
+            const spaceBelow = window.innerHeight - bounds.bottom;
+            setOpenUp(spaceBelow < menuHeight && bounds.top > spaceBelow);
+          }
+          setOpen((v) => !v);
+        }}
         className={baseClass}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -78,7 +87,7 @@ const CorrectAnswerSelect = memo(function CorrectAnswerSelect({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.96 }}
             transition={{ duration: 0.15 }}
-            className="absolute z-30 left-0 right-0 mt-1.5 bg-[#0f1720] border border-slate-700/60 rounded-xl shadow-xl shadow-black/50 overflow-hidden"
+            className={`absolute z-30 left-0 right-0 max-h-60 overflow-y-auto bg-[#0f1720] border border-slate-700/60 rounded-xl shadow-xl shadow-black/50 ${openUp ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}
             role="listbox"
           >
             {filtered.map((option) => (
@@ -144,7 +153,7 @@ const QuestionCard = memo(function QuestionCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
-      className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-colors duration-200"
+      className="create-question-card bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-colors duration-200"
     >
       <div className="flex items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
@@ -171,6 +180,7 @@ const QuestionCard = memo(function QuestionCard({
         onBlur={() => markTouched(`q${index}`)}
         className={`${inputClass(hasQuestionError)} mb-4`}
         placeholder="Enter your question"
+              aria-label={`Question ${index + 1} text`}
       />
 
       <div className="grid sm:grid-cols-2 gap-3 mb-4">
@@ -185,6 +195,7 @@ const QuestionCard = memo(function QuestionCard({
               onBlur={() => markTouched(`q${index}_opts`)}
               className={`${inputClass(hasOptionError && !option.trim())} pl-8`}
               placeholder={`Option ${optIdx + 1}`}
+              aria-label={`Question ${index + 1}, option ${String.fromCharCode(65 + optIdx)}`}
             />
           </div>
         ))}
@@ -247,6 +258,7 @@ export default function CreateQuiz() {
   const [aiTopic, setAiTopic] = useState("");
   const [aiQuestionCount, setAiQuestionCount] = useState(5);
   const [aiDifficulty, setAiDifficulty] = useState("Mixed");
+  const [showAiTools, setShowAiTools] = useState(false);
   const [aiGenerating, setAiGenerating] = useState(false);
   const [aiStatus, setAiStatus] = useState("");
   const [aiError, setAiError] = useState("");
@@ -564,7 +576,7 @@ export default function CreateQuiz() {
       initial={prefersReducedMotion ? {} : "hidden"}
       animate="visible"
       variants={fadeUp}
-      className="min-h-screen bg-[#060a0f] text-white px-4 py-10 relative overflow-hidden"
+      className="create-quiz-page min-h-screen bg-[#060a0f] text-white px-4 py-10 relative overflow-hidden"
     >
       {/* Ambient gradients */}
       <div className="absolute w-[520px] h-[520px] rounded-full bg-indigo-500/8 blur-[90px] -top-32 -right-36 pointer-events-none" />
@@ -574,7 +586,7 @@ export default function CreateQuiz() {
         {/* Header */}
         <motion.div
           variants={fadeUp}
-          className="mb-8"
+          className="create-quiz-header mb-8"
         >
           
           <h1 className="text-4xl font-extrabold mt-1">
@@ -596,7 +608,7 @@ export default function CreateQuiz() {
         {/* Title input */}
         <motion.div
           variants={fadeUp}
-          className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-4 sm:p-6 mb-5"
+          className="create-quiz-panel create-quiz-title-panel bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-4 sm:p-6 mb-5"
         >
           <label className="text-[0.68rem] font-semibold tracking-[0.08em] uppercase text-slate-500 mb-2 block">
             Quiz Title
@@ -626,9 +638,9 @@ export default function CreateQuiz() {
         {/* AI Generation Section */}
         <motion.div
           variants={fadeUp}
-          className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-4 sm:p-6 mb-5"
+          className="create-quiz-panel create-quiz-ai-panel bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-4 sm:p-6 mb-5"
         >
-          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="flex min-w-0 items-start gap-3">
               <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-violet-500/25 bg-violet-500/15">
                 <Sparkles size={16} className="text-violet-400" />
@@ -640,15 +652,27 @@ export default function CreateQuiz() {
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={clearAITool}
-              className="w-full rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:border-indigo-500 hover:text-indigo-300 sm:w-auto"
-            >
-              Reset
-            </button>
+            <div className="flex w-full shrink-0 gap-2 sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setShowAiTools((visible) => !visible)}
+                aria-expanded={showAiTools}
+                aria-controls="quiz-ai-options"
+                className="flex-1 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2 text-sm font-semibold text-indigo-200 transition hover:bg-indigo-500/15 sm:flex-none"
+              >
+                {showAiTools ? "Hide options" : "Set up AI quiz"}
+              </button>
+              <button
+                type="button"
+                onClick={clearAITool}
+                className="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:border-indigo-500 hover:text-indigo-300"
+              >
+                Reset
+              </button>
+            </div>
           </div>
 
+          <div id="quiz-ai-options" hidden={!showAiTools}>
           <div className="mb-4 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
             <div className="grid w-full grid-cols-2 rounded-2xl border border-slate-800 bg-slate-950/40 p-1 sm:inline-flex sm:w-auto">
               <button
@@ -785,12 +809,13 @@ export default function CreateQuiz() {
               </motion.div>
             )}
           </AnimatePresence>
+          </div>
         </motion.div>
 
         {/* Bulk Import Section (CSV / JSON) */}
         <motion.div
           variants={fadeUp}
-          className="bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-4 sm:p-6 mb-5"
+          className="create-quiz-panel create-quiz-import-panel bg-[#0d131c]/80 border border-slate-800 rounded-2xl p-4 sm:p-6 mb-5"
         >
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <div className="flex min-w-0 items-start gap-3">
@@ -807,15 +832,18 @@ export default function CreateQuiz() {
             <button
               type="button"
               onClick={() => setShowImport(!showImport)}
+              aria-expanded={showImport}
+              aria-controls="quiz-import-options"
               className="w-full rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:border-emerald-500 hover:text-emerald-300 sm:w-auto"
             >
-              {showImport ? "Collapse" : "Expand Import"}
+              {showImport ? "Hide import options" : "Import questions"}
             </button>
           </div>
 
           <AnimatePresence>
             {showImport && (
               <motion.div
+                id="quiz-import-options"
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
@@ -870,7 +898,16 @@ export default function CreateQuiz() {
         </motion.div>
 
         {/* Questions list */}
-        <div className="space-y-5">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold">Questions</h2>
+            <p className="mt-1 text-xs text-slate-500">Add a prompt, four options, and choose the correct answer.</p>
+          </div>
+          <span className="shrink-0 rounded-full border border-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-400">
+            {questions.length} {questions.length === 1 ? "question" : "questions"}
+          </span>
+        </div>
+        <div className="create-quiz-questions space-y-5">
           <AnimatePresence>
             {questions.map((item, index) => (
               <QuestionCard
@@ -892,7 +929,7 @@ export default function CreateQuiz() {
         {/* Bottom actions */}
         <motion.div
           variants={fadeUp}
-          className="mt-6 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap"
+          className="create-quiz-actions mt-6 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap"
         >
           <MotionButton
             whileHover={{ scale: 1.02 }}

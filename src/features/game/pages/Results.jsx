@@ -130,26 +130,6 @@ export default function Results() {
           </div>
         )}
 
-        {/* Winner banner */}
-        {winner && (
-          <div
-            className="bg-gradient-to-br from-amber-500/15 to-orange-500/10 border border-amber-500/30 rounded-2xl p-4 sm:p-5 mb-4 text-center relative overflow-hidden"
-            style={{ animation: "confettiBurst 0.5s cubic-bezier(0.34,1.56,0.64,1) both", animationDelay: "0.2s" }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent" />
-            <div className="relative">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center mx-auto mb-2">
-                <Crown size={21} className="text-amber-400" />
-              </div>
-              <p className="text-xs font-bold uppercase tracking-[0.15em] text-amber-400">Winner</p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold mt-1 text-white break-words">
-                {winner.username || "Player"}
-              </h2>
-              <p className="font-bold mt-1 text-amber-300">{Number(winner.score || 0)} points</p>
-            </div>
-          </div>
-        )}
-
         {/* Action Toolbar */}
         <div className="mb-4 grid grid-cols-1 gap-2 rounded-2xl border border-slate-800 bg-[#0d131c]/80 p-2 sm:grid-cols-2 sm:p-3 lg:flex lg:items-center lg:justify-between">
           <div className="contents">
@@ -255,7 +235,34 @@ export default function Results() {
           )}
 
           <div className="space-y-3">
-            {sorted.map((player, index) => {
+            {sorted.length > 0 && (
+              <div className="results-podium">
+                {sorted.slice(0, 3).map((player, index) => {
+                  const rank = rankStyles[index];
+                  const username = player.username || player.player_id || "Player";
+                  return (
+                    <article
+                      key={player.id || player.player_id || player.playerId || `podium-${index}`}
+                      className={`results-podium-card results-podium-card--${index + 1} ${rank.bg} ${rank.border}`}
+                      style={{ animation: "staggerFade 0.4s ease both", animationDelay: `${0.2 + index * 0.08}s` }}
+                    >
+                      <div className={`results-podium-medal ${rank.badge} ${rank.text}`}>
+                        <rank.icon size={22} />
+                      </div>
+                      <div className={`results-podium-avatar ${rank.badge} ${rank.text}`} aria-hidden="true">
+                        {String(username).trim().charAt(0).toUpperCase() || "P"}
+                      </div>
+                      <span className={`results-podium-rank ${rank.text}`}>{index + 1}</span>
+                      <h3 className="results-podium-name" title={username}>{username}</h3>
+                      <p className={`results-podium-score ${rank.text}`}>{Number(player.score || 0)} <span>points</span></p>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+
+            {sorted.slice(3).map((player, offset) => {
+              const index = offset + 3;
               const rank = rankStyles[index];
               return (
                 <div
